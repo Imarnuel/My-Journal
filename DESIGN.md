@@ -612,6 +612,17 @@ action. Same on New chart story and the chart story page. Source: `ChartStory.ts
   line. Typing a result keeps yours (prices then leave it alone); clearing it hands it back to the prices.
   Opening a story never changes a result; MT5 results only change when you edit a price.
 
+## Trade log rows: only what's worth reading
+Why: the owner, 2026-11-29: "let's get rid of redundant info in each log, it looks choked" (a journal of one account,
+every row saying "Taken", "Goat Funded 100k" and "Followed"). Source: `ListRow` in `src/screens/tradelog/Rows.tsx`.
+- **The usual is left unsaid**: no "Taken" (other statuses still show: Running, Watched, Not filled, Before
+  trading), no "Followed" ("Not followed" shows), no "Unsorted" setup.
+- **The account only when there's something to tell apart**: shown when the journal has more than one account
+  (archived ones aside), or the trade was on two.
+- **Fewer lines**: date, setup and anything unusual (status, Not followed, account, MT5 ticket, Excluded) share
+  one line; tags have the next, mistakes theirs. A one-account taken trade that followed the plan reads as the
+  pair line plus "date · setup", with tags and mistakes only when it has them. The story keeps every field.
+
 ## Save goes back to the Trade log
 Why: the owner, 2026-11-29: "when I save a log, let it go back to trade log". Save story on a new chart story adds
 it and opens the Trade log, with the toast "<pair> saved to your trade log". Charts or a voice note still being

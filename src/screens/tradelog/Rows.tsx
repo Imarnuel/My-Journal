@@ -208,10 +208,16 @@ function useOpenOnClick(to: string) {
  */
 const asksCharts = (e: Entry, t: Thumbs) => t.n === 0 && !e.shortTrade;
 
-export function ListRow({ e, a, fresh }: { e: Entry; a: RowActions; fresh?: boolean }) {
+export function ListRow({ e, a, fresh, acct = true }: { e: Entry; a: RowActions; fresh?: boolean; acct?: boolean }) {
   const f = rowFacts(e);
   const t = thumbs(e);
   const open = useOpenOnClick(story(e));
+  // Only what's worth reading (the owner, 2026-11-29: "get rid of redundant info in each log, it looks choked"):
+  // the usual is left unsaid. No "Taken", "Followed" or "Unsorted"; the account only when there's more than one to
+  // tell apart (or the trade was on two). Date, setup and anything unusual share one line; tags, then mistakes,
+  // each on their own. DESIGN.md › Trade log rows: only what's worth reading.
+  const analysis = e.status === "Analysis";
+  const setup = !analysis && e.setup && e.setup !== "Unsorted" ? e.setup : "";
   return (
     <li className={fresh ? "krow trow kbatch" : "krow trow"} onClick={open} style={{ listStyle: "none", display: "flex", flexWrap: "wrap", alignItems: "center", gap: "16px 32px", padding: "16px 24px", borderTop: "1px solid var(--border-subtle)" }}>
       <div style={{ flex: "1 1 280px", minWidth: 0, display: "flex", flexDirection: "column", gap: "4px" }}>
@@ -226,20 +232,20 @@ export function ListRow({ e, a, fresh }: { e: Entry; a: RowActions; fresh?: bool
         </div>
         <span className="kfacts">
           <Fact icon={<IcCalendar s={14} />} sr="Date:" text={f.when} />
-          <Fact icon={<IcStatus s={14} />} sr="Status:" text={f.statusLabel} hint={f.statusHint} />
-          {f.hasAcct ? <Fact icon={<IcAccount />} sr="Account:" text={f.acct} /> : null}
+          {e.status !== "Taken" ? <Fact icon={<IcStatus s={14} />} sr="Status:" text={f.statusLabel} hint={f.statusHint} /> : null}
+          {setup ? <Fact icon={<IcBook s={14} />} sr="Setup:" text={setup} /> : null}
+          {e.followed === false ? <Fact icon={<IcPlan />} sr="Plan:" text="Not followed" /> : null}
+          {f.hasAcct && (acct || e.also) ? <Fact icon={<IcAccount />} sr="Account:" text={f.acct} /> : null}
           {f.mt5 ? <Fact icon={<IcLink />} sr="From:" text={f.mt5} /> : null}
           {e.excluded ? <Fact icon={<IcExcluded />} text="Excluded from stats" /> : null}
         </span>
-        {f.facts2 ? (
+        {!analysis && e.tags.length ? (
           <span className="kfacts kfacts-2">
-            <Fact icon={<IcBook s={14} />} sr="Setup:" text={e.setup || "Unsorted"} />
-            {f.plan ? <Fact icon={<IcPlan />} sr="Plan:" text={f.plan} /> : null}
-            {e.tags.length ? <Fact icon={<IcTag s={14} />} sr="Tags:" text={e.tags.join(", ")} /> : null}
+            <Fact icon={<IcTag s={14} />} sr="Tags:" text={e.tags.join(", ")} />
           </span>
         ) : null}
         {/* Mistakes on their own line, with their own icon (DESIGN.md › Mistakes). */}
-        {f.facts2 && e.mistakes.length ? (
+        {!analysis && e.mistakes.length ? (
           <span className="kfacts kfacts-2">
             <Fact icon={<IcMistake s={14} />} sr="Mistakes:" text={e.mistakes.join(", ")} />
           </span>

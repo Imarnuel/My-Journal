@@ -128,6 +128,8 @@ export function TradeLog() {
   ];
 
   const anyF = anyFilter(f);
+  // A row names its account only when there's more than one to tell apart (DESIGN.md › Trade log rows).
+  const manyAccts = accounts.filter((a) => !a.archived).length > 1;
   const rows = sortEntries(applyFilters(entries, f, today), sort);
   const shown = rows.slice(0, limit);
 
@@ -332,7 +334,7 @@ export function TradeLog() {
           {rows.length && view === "list" ? (
             <ol aria-label="Trade log" style={{ margin: 0, padding: 0, display: "flex", flexDirection: "column", borderBottom: "1px solid var(--border-subtle)" }}>
               {shown.map((e, i) => (
-                <ListRow key={e.id} e={e} a={actions(e)} fresh={grownFrom != null && i >= grownFrom} />
+                <ListRow key={e.id} e={e} a={actions(e)} fresh={grownFrom != null && i >= grownFrom} acct={manyAccts} />
               ))}
             </ol>
           ) : null}
