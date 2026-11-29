@@ -253,7 +253,6 @@ html.theme-fade, html.theme-fade *, html.theme-fade *::before, html.theme-fade *
 .kjrow-words { font-size: 14px; line-height: 20px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kjrow-meta { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 12px; line-height: 16px; color: var(--text-3); white-space: nowrap; }
 .kjrow-one { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.kjrow-mistakes { display: inline-flex; align-items: center; gap: 4px; color: var(--text-2); }
 .kjrow-tagline { color: var(--text-2); }
 .kjrow-chart { width: 128px; }
 .kjrow-more { font-size: 12px; line-height: 16px; color: var(--text-3); }

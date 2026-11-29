@@ -622,12 +622,14 @@ research into journaling apps, "build it". References:
 `src/screens/tradelog/Rows.tsx`, `.kjrow` in `globals.css`.
 - **A row, top to bottom**: the pair, direction chip and result; **your words**, one line at 14px in `--text-2`
   (the Reflection, else Before / during; an analysis shows its plan); **one quiet line** at 12px in `--text-3`:
-  date, then anything unusual, then the setup; mistakes end it with their warning icon; **your tags** as one line,
+  date, then anything unusual, then the setup; **your tags** as one line,
   the tag icon and the names at 12px in `--text-2`, only when there are tags. (Tags were transparent pills for a
   day; the owner had them reverted, 2026-11-29: they read like the Long / Short chip beside the pair.)
-- **The usual is left unsaid**: no "Taken" (Running, Watched, Not filled, Before trading show), no "Followed" ("Not
-  followed" shows), no "Unsorted"; the account only when the journal has more than one (archived aside) or the trade
-  was on two.
+- **The usual is left unsaid**: no "Taken" (Running, Watched, Not filled, Before trading show), no "Unsorted"; the
+  account only when the journal has more than one (archived aside) or the trade was on two.
+- **Your words carry the lesson**, so the plan ("Not followed") and the mistakes leave the row (the owner,
+  2026-11-29, on a row reading "I was greedy and held too long…" then "Not followed · Late exit": "see what we still
+  have here. the mistake, the plan"). Both stay on the story, and the Mistakes filter still finds them.
 - **One chart**, 128px wide, the latest one, with "+N charts" beside it. A trade without charts shows a chart-sized
   dashed tile that is still the drop, paste or choose zone (its words for screen readers and as a tooltip).
 - "Add a note" and the "…" menu stay at the row's end. On a phone: the text, an 88px chart and the actions stacked

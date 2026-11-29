@@ -7,7 +7,7 @@ import { isImage, rowFacts, thumbs, type Thumbs } from "../../lib/tradelog";
 import { returnFocus } from "./FilterMenu";
 import { landingClass } from "../../components/primitives/landing";
 import { stableChartKey } from "../../data/store";
-import { IcTag, IcBook, IcCalendar, IcChangeDate, IcExcluded, IcImage, IcMic, IcMore, IcStats, IcStatus, IcTrash, IcMistake } from "./icons";
+import { IcTag, IcBook, IcCalendar, IcChangeDate, IcExcluded, IcImage, IcMic, IcMore, IcStats, IcStatus, IcTrash } from "./icons";
 
 export type RowActions = {
   menuOpen: boolean;
@@ -213,7 +213,6 @@ export function ListRow({ e, a, fresh, acct = true }: { e: Entry; a: RowActions;
     f.when,
     e.status !== "Taken" ? f.statusLabel : "",
     setup,
-    e.followed === false ? "Not followed" : "",
     f.hasAcct && (acct || e.also) ? f.acct : "",
     f.mt5,
     e.excluded ? "Excluded from stats" : "",
@@ -239,16 +238,6 @@ export function ListRow({ e, a, fresh, acct = true }: { e: Entry; a: RowActions;
         ) : null}
         <span className="kjrow-meta num">
           <span className="kjrow-one">{meta.join(" · ")}</span>
-          {e.mistakes.length ? (
-            <>
-              <span aria-hidden="true">·</span>
-              <span className="kjrow-one kjrow-mistakes">
-                <IcMistake s={14} />
-                <span className="ksr">Mistakes:</span>
-                {e.mistakes.join(", ")}
-              </span>
-            </>
-          ) : null}
         </span>
         {!analysis && e.tags.length ? (
           <span className="kjrow-meta kjrow-tagline">
