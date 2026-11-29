@@ -612,16 +612,26 @@ action. Same on New chart story and the chart story page. Source: `ChartStory.ts
   line. Typing a result keeps yours (prices then leave it alone); clearing it hands it back to the prices.
   Opening a story never changes a result; MT5 results only change when you edit a price.
 
-## Trade log rows: only what's worth reading
-Why: the owner, 2026-11-29: "let's get rid of redundant info in each log, it looks choked" (a journal of one account,
-every row saying "Taken", "Goat Funded 100k" and "Followed"). Source: `ListRow` in `src/screens/tradelog/Rows.tsx`.
-- **The usual is left unsaid**: no "Taken" (other statuses still show: Running, Watched, Not filled, Before
-  trading), no "Followed" ("Not followed" shows), no "Unsorted" setup.
-- **The account only when there's something to tell apart**: shown when the journal has more than one account
-  (archived ones aside), or the trade was on two.
-- **Fewer lines**: date, setup and anything unusual (status, Not followed, account, MT5 ticket, Excluded) share
-  one line; tags have the next, mistakes theirs. A one-account taken trade that followed the plan reads as the
-  pair line plus "date · setup", with tags and mistakes only when it has them. The story keeps every field.
+## Trade log rows: your words first
+Why: the owner, 2026-11-29: "let's get rid of redundant info in each log, it looks choked", then, after Mobbin
+research into journaling apps, "build it" with "let's use pills for the tags, transparent pills". References:
+[How We Feel](https://mobbin.com/screens/6fc44b06-c820-4a59-b8ff-78e6bbf73032) (three short lines and one picture),
+[Liven](https://mobbin.com/screens/8d10063c-ceff-4668-a314-0714cded6d09) and
+[Otter](https://mobbin.com/screens/8332cb63-54d5-4dab-b065-ef8c34553933) (the person's words are the row),
+[Stoic](https://mobbin.com/screens/230d0508-5fc0-4d4f-a04c-e678cbfba791) (tags as chips). Source: `ListRow` in
+`src/screens/tradelog/Rows.tsx`, `.kjrow` in `globals.css`.
+- **A row, top to bottom**: the pair, direction chip and result; **your words**, one line at 14px in `--text-2`
+  (the Reflection, else Before / during; an analysis shows its plan); **one quiet line** at 12px in `--text-3`:
+  date, then anything unusual, then the setup; mistakes end it with their warning icon; **your tags** as transparent
+  pills (`--r-xs`, 1px `--border`, no fill, 12px `--text-2`) on their own line, only when there are tags.
+- **The usual is left unsaid**: no "Taken" (Running, Watched, Not filled, Before trading show), no "Followed" ("Not
+  followed" shows), no "Unsorted"; the account only when the journal has more than one (archived aside) or the trade
+  was on two.
+- **One chart**, 128px wide, the latest one, with "+N charts" beside it. A trade without charts shows a chart-sized
+  dashed tile that is still the drop, paste or choose zone (its words for screen readers and as a tooltip).
+- "Add a note" and the "…" menu stay at the row's end. On a phone: the text, an 88px chart and the actions stacked
+  in a narrow column, "Add a note" as its mic alone (named for screen readers).
+- **Grid cards** follow the same rules: your words as one 12px line under the pair line, no "Unsorted".
 
 ## Save goes back to the Trade log
 Why: the owner, 2026-11-29: "when I save a log, let it go back to trade log". Save story on a new chart story adds

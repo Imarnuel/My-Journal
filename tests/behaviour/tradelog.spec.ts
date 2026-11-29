@@ -336,13 +336,13 @@ test("MT5 trade without charts: the drop zone is a file picker; the chosen image
   // Facts only (DESIGN.md): the ticket is a fact and the drop zone is the signal, no instruction sentence.
   await expect(row).toContainText("MT5 #48231");
   await expect(row).not.toContainText("No screenshot?");
-  await expect(row).toContainText("It still counts");
+  await expect(row.getByText("Drop, paste or choose charts")).toHaveCount(1); // a chart-sized tile; the words are for screen readers
   await row.locator('input[type="file"]').setInputFiles({ name: "chart.png", mimeType: "image/png", buffer: fs.readFileSync("handoff/screenshots/states/13-tradelog-grid-view.png") });
   await expect(toast(page)).toContainText("Chart added");
   // The upload shows at once (blob:) and is then saved as a data URL so it survives a reload.
   await expect(row.getByRole("img", { name: "Your chart" })).toHaveAttribute("src", /^(blob|data):/);
   await expect(row.getByText("Drop, paste or choose charts")).toHaveCount(0);
-  await expect(row).toContainText("Trend continuation, Liquidity sweep"); // now reads as a taken trade with charts
+  await expect(row.locator(".kjrow-tag")).toHaveText(["Trend continuation", "Liquidity sweep"]); // now reads as a taken trade with charts
   // The same chart leads the card in Grid view, from the shared store.
   await page.getByRole("button", { name: "Grid view" }).click();
   await expect(rows(page).nth(3).getByRole("img", { name: "Your chart" })).toBeVisible();

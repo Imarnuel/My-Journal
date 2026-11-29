@@ -247,6 +247,18 @@ html.theme-fade, html.theme-fade *, html.theme-fade *::before, html.theme-fade *
 [aria-expanded="true"] > .kchev { transform: rotate(180deg); }
 
 /* Trade log rows (DESIGN.md): the pair and its result lead at 14px; every other line is 12px. */
+/* Trade log rows, your words first (DESIGN.md › Trade log rows): text, one chart, "+N charts", the actions. */
+.kjrow { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr) 128px 72px auto; align-items: center; gap: 24px; padding: 12px 24px; border-top: 1px solid var(--border-subtle); }
+.kjrow-text { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.kjrow-words { font-size: 14px; line-height: 20px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kjrow-meta { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 12px; line-height: 16px; color: var(--text-3); white-space: nowrap; }
+.kjrow-one { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kjrow-mistakes { display: inline-flex; align-items: center; gap: 4px; color: var(--text-2); }
+.kjrow-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
+.kjrow-tag { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: var(--r-xs); corner-shape: squircle; border: 1px solid var(--border); background: transparent; color: var(--text-2); font-size: 12px; line-height: 16px; }
+.kjrow-chart { width: 128px; }
+.kjrow-more { font-size: 12px; line-height: 16px; color: var(--text-3); }
+.kjrow-act { display: flex; justify-content: flex-end; align-items: center; gap: 8px; min-width: 170px; }
 .trow .kfacts { font-size: 12px; line-height: 16px; gap: 4px 12px; }
 .trow .kfact { gap: 8px; }
 .trow .kfact-ic svg { width: 14px; height: 14px; }
@@ -583,6 +595,13 @@ html[data-input="kbd"] .kswap, html[data-input="kbd"] .kreveal { animation: none
   /* Trade log rows: a row's actions ("Add a note", "…") sit at its right edge, as on a large screen, not wherever the
      wrap leaves them. */
   .trow-act { flex: 1 1 100% !important; min-width: 0 !important; }
+  /* A row on a phone: text, a small chart, and the actions stacked in a narrow column; "Add a note" is its mic. */
+  .kjrow { grid-template-columns: minmax(0, 1fr) 88px 32px; gap: 8px 12px; padding: 12px 16px; }
+  .kjrow-chart { width: 88px; }
+  .kjrow-more { display: none; }
+  .kjrow-act { flex-direction: column; gap: 4px; min-width: 0; }
+  .kjrow-note { width: 32px; padding: 0 !important; justify-content: center; }
+  .kjrow-note-t { display: none; }
   /* The Trade log's filters stick to the top on a large screen; on a phone they'd cover a quarter of it. */
   .ksticky { position: static !important; }
   .kpb-grid { grid-template-columns: minmax(0, 1fr) !important; gap: 16px !important; }
