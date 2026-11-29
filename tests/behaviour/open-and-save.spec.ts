@@ -1,5 +1,21 @@
 // Trade log entries open on a click anywhere, and saving a chart story says so (DESIGN.md).
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
+
+/** Saving goes back to the Trade log; open the story just saved in the app (no reload, so any reading in flight
+ * carries on), the newest entry id. */
+async function openSaved(page: Page) {
+  await expect(page).toHaveURL(/\/log$/);
+  await page.evaluate(async () => {
+    const url = performance.getEntriesByType("resource").map((e) => e.name).filter((n) => n.includes("/src/data/store.ts")).pop() ?? "/src/data/store.ts";
+    const m = await import(/* @vite-ignore */ url);
+    const ids: string[] = m.useStore.getState().entries.map((e: { id: string }) => e.id);
+    const id = ids.filter((x) => /^e\d+$/.test(x)).sort((a, b) => Number(b.slice(1)) - Number(a.slice(1)))[0];
+    history.pushState({}, "", `/story/${id}`);
+    dispatchEvent(new PopStateEvent("popstate"));
+  });
+  await expect(page).toHaveURL(/\/story\/e\d+$/);
+}
+
 
 const row = (page: import("@playwright/test").Page, i: number) => page.locator("li.trow").nth(i);
 
@@ -54,10 +70,11 @@ test("list rows and grid cards show a hover state", async ({ page }) => {
   await expect(page).toHaveURL(/\/story\//);
 });
 
-test("saving a chart story shows a toast", async ({ page }) => {
+test("saving a chart story goes back to the Trade log and says so (the owner, 2026-11-29)", async ({ page }) => {
   await page.goto("/new");
   await page.locator("#main").waitFor();
   await page.getByRole("button", { name: "Save story" }).click();
-  await expect(page).toHaveURL(/\/story\/e\d+$/);
+  await expect(page).toHaveURL(/\/log$/);
   await expect(page.getByRole("status")).toContainText("saved to your trade log");
+  await openSaved(page);
 });

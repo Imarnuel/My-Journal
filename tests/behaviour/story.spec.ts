@@ -9,6 +9,22 @@ import { PNG } from "pngjs";
 import pixelmatch from "pixelmatch";
 import { MAX_RATIO, maybeApprove, refPath, settle } from "../visual/compare";
 
+/** Saving goes back to the Trade log; open the story just saved in the app (no reload, so any reading in flight
+ * carries on), the newest entry id. */
+async function openSaved(page: Page) {
+  await expect(page).toHaveURL(/\/log$/);
+  await page.evaluate(async () => {
+    const url = performance.getEntriesByType("resource").map((e) => e.name).filter((n) => n.includes("/src/data/store.ts")).pop() ?? "/src/data/store.ts";
+    const m = await import(/* @vite-ignore */ url);
+    const ids: string[] = m.useStore.getState().entries.map((e: { id: string }) => e.id);
+    const id = ids.filter((x) => /^e\d+$/.test(x)).sort((a, b) => Number(b.slice(1)) - Number(a.slice(1)))[0];
+    history.pushState({}, "", `/story/${id}`);
+    dispatchEvent(new PopStateEvent("popstate"));
+  });
+  await expect(page).toHaveURL(/\/story\/e\d+$/);
+}
+
+
 /** State screenshots are 1440 × 1000 viewport captures (a fixed toast sits at the viewport's bottom). */
 async function diffViewport(page: Page, ref: string, info: TestInfo, maxRatio = MAX_RATIO) {
   const want = PNG.sync.read(fs.readFileSync(refPath(ref)));
@@ -488,7 +504,7 @@ test("tags and mistakes: autocomplete, most used first and no counts (DESIGN.md)
 
   // Saved as two lists; the new mistake counts in the mistakes vocabulary.
   await page.getByRole("button", { name: "Save story" }).click();
-  await expect(page).toHaveURL(/\/story\/e\d+$/);
+  await openSaved(page);
   const kind = await store<string>(page, `return s.getState().tags.find((t) => t.t === "Revenge entry").k`);
   expect(kind).toBe("Mistake");
   const id = page.url().split("/").pop();
@@ -851,13 +867,13 @@ test("charts: + Add is a file picker; a dropped image becomes a chart", async ({
 
 // ---------- saving and navigation
 
-test("Save story adds the entry to the store and opens the saved story", async ({ page }) => {
+test("Save story adds the entry to the store and goes back to the Trade log", async ({ page }) => {
   await page.goto("/new");
   const n = await store<number>(page, `return s.getState().entries.length`);
   await page.getByRole("button", { name: "Talk it through" }).click();
   await page.getByRole("button", { name: "Stop", exact: true }).click();
   await page.getByRole("button", { name: "Save story" }).click();
-  await expect(page).toHaveURL(/\/story\/e\d+$/);
+  await openSaved(page);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("GBPUSD");
   await expect(page.locator("header .meta")).toHaveText("Taken · Funded 100K · Mon 16 Nov, 09:45 · London");
   await expect(page.getByRole("link", { name: "Done" })).toBeVisible();

@@ -2,6 +2,22 @@
 // faked here; the reading rules and the server function are unit tested (src/lib/chartRead.test.ts).
 import { expect, test, type Page } from "@playwright/test";
 
+/** Saving goes back to the Trade log; open the story just saved in the app (no reload, so any reading in flight
+ * carries on), the newest entry id. */
+async function openSaved(page: Page) {
+  await expect(page).toHaveURL(/\/log$/);
+  await page.evaluate(async () => {
+    const url = performance.getEntriesByType("resource").map((e) => e.name).filter((n) => n.includes("/src/data/store.ts")).pop() ?? "/src/data/store.ts";
+    const m = await import(/* @vite-ignore */ url);
+    const ids: string[] = m.useStore.getState().entries.map((e: { id: string }) => e.id);
+    const id = ids.filter((x) => /^e\d+$/.test(x)).sort((a, b) => Number(b.slice(1)) - Number(a.slice(1)))[0];
+    history.pushState({}, "", `/story/${id}`);
+    dispatchEvent(new PopStateEvent("popstate"));
+  });
+  await expect(page).toHaveURL(/\/story\/e\d+$/);
+}
+
+
 const read = { ok: true, pair: "GBPUSD", dir: "Short", entry: "1.26840", stop: "1.27010", target: "1.26480", timeframe: "15m", unreadable: false };
 const png = { name: "chart.png", mimeType: "image/png", buffer: Buffer.from("89504e470d0a1a0a", "hex") };
 
@@ -162,7 +178,7 @@ test("saving while a chart is still being read: the reading fills the saved stor
   await page.goto("/new");
   await addChart(page);
   await page.getByRole("button", { name: "Save story", exact: true }).click();
-  await expect(page).toHaveURL(/\/story\//);
+  await openSaved(page);
   await expect(trade(page).getByRole("button", { name: "Pair: GBPUSD" })).toBeVisible({ timeout: 8000 });
   await expect(trade(page)).toContainText("1.26840");
   await page.reload();
@@ -222,7 +238,7 @@ test.describe("dates from TradingView's own line", () => {
     await page.goto("/new");
     await addChart(page);
     await page.getByRole("button", { name: "Save story", exact: true }).click();
-    await expect(page).toHaveURL(/\/story\//);
+    await openSaved(page);
     await expect(trade(page)).toContainText("11 Nov", { timeout: 8000 });
     await expect(trade(page)).toContainText("19:36");
     await page.reload();

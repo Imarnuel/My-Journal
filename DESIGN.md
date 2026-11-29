@@ -612,6 +612,11 @@ action. Same on New chart story and the chart story page. Source: `ChartStory.ts
   line. Typing a result keeps yours (prices then leave it alone); clearing it hands it back to the prices.
   Opening a story never changes a result; MT5 results only change when you edit a price.
 
+## Save goes back to the Trade log
+Why: the owner, 2026-11-29: "when I save a log, let it go back to trade log". Save story on a new chart story adds
+it and opens the Trade log, with the toast "<pair> saved to your trade log". Charts or a voice note still being
+read carry on and fill the saved story there (as when you leave mid-reading). Was: the saved story opened.
+
 ## Menus with search
 Why: the owner, 2026-11-29, showing Amie's event picker: "can we use this search inside dropdown style for our
 dropdowns. e.g filter dropdowns". Reference: [Amie](https://mobbin.com/screens/848097d4-634e-4c01-9912-9961fa84f560)

@@ -2,6 +2,22 @@
 // to /api/voice-note, faked here; the server function itself is unit tested (src/lib/voicePrompt.test.ts).
 import { expect, test, type Page, type Route } from "@playwright/test";
 
+/** Saving goes back to the Trade log; open the story just saved in the app (no reload, so any reading in flight
+ * carries on), the newest entry id. */
+async function openSaved(page: Page) {
+  await expect(page).toHaveURL(/\/log$/);
+  await page.evaluate(async () => {
+    const url = performance.getEntriesByType("resource").map((e) => e.name).filter((n) => n.includes("/src/data/store.ts")).pop() ?? "/src/data/store.ts";
+    const m = await import(/* @vite-ignore */ url);
+    const ids: string[] = m.useStore.getState().entries.map((e: { id: string }) => e.id);
+    const id = ids.filter((x) => /^e\d+$/.test(x)).sort((a, b) => Number(b.slice(1)) - Number(a.slice(1)))[0];
+    history.pushState({}, "", `/story/${id}`);
+    dispatchEvent(new PopStateEvent("popstate"));
+  });
+  await expect(page).toHaveURL(/\/story\/e\d+$/);
+}
+
+
 const fill = {
   ok: true,
   length: "0:03",
@@ -104,7 +120,7 @@ async function saveTalkedStory(page: Page) {
   await talk(page);
   await expect(page.locator("#nB")).toHaveValue("Long on the London breakout retest.");
   await page.getByRole("button", { name: "Save story" }).click();
-  await expect(page).toHaveURL(/\/story\//);
+  await openSaved(page);
   await page.reload();
 }
 
@@ -215,7 +231,7 @@ test("saved while the note is read: the saved story fills when the answer arrive
   await talk(page);
   await expect(page.getByRole("status").filter({ hasText: /Sending your note|Listening to your note/ })).toBeVisible();
   await page.getByRole("button", { name: "Save story" }).click();
-  await expect(page).toHaveURL(/\/story\//);
+  await openSaved(page);
   // The saved story's page shows the same reading, then takes the answer.
   await expect(page.getByRole("status").filter({ hasText: /your note/ })).toBeVisible();
   await expect(page.locator("#nB")).toHaveValue("Long on the London breakout retest.", { timeout: 10_000 });
@@ -228,7 +244,7 @@ test("left while the note is read: the story fills quietly and shows it on retur
   await expect(page.getByText("Drop, paste or choose charts")).toBeVisible();
   await page.locator('#main input[type="file"]').first().setInputFiles({ name: "chart.png", mimeType: "image/png", buffer: Buffer.from("89504e470d0a1a0a", "hex") });
   await page.getByRole("button", { name: "Save story" }).click();
-  await expect(page).toHaveURL(/\/story\//);
+  await openSaved(page);
   const story = page.url();
   await talk(page);
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Trade log" }).click();

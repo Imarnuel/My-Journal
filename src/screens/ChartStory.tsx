@@ -685,7 +685,9 @@ function StoryScreen({ id }: { id: string | null }) {
     if (s.voiceLen) setExtras(nid, { voiceLen: s.voiceLen });
     // The recording is written before the story page opens, so the page finds it.
     if (pendingAudio.current) await saveVoiceAudio(nid, pendingAudio.current);
-    nav(`/story/${nid}`);
+    // Back to the Trade log (the owner, 2026-11-29: "when I save a log, let it go back to trade log"). Charts and a
+    // voice note still being read keep going and fill the saved story there (DESIGN.md › Reading carries on).
+    nav("/log");
     toastA(`${s.pair} saved to your trade log`);
   };
 
