@@ -1356,23 +1356,20 @@ function StoryScreen({ id }: { id: string | null }) {
             </div>
             {editingNum && autoResult ? <span style={{ fontSize: "12px", lineHeight: "16px", color: "var(--text-3)" }}>Result from entry, stop and exit</span> : null}
             {outcomes.length && !editingNum ? (
-              <div role="group" aria-label="How did it end?" style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "0 8px", fontSize: "12px", lineHeight: "16px" }}>
-                <span className="lbl" style={{ fontSize: "12px", lineHeight: "16px" }}>
+              // Highlighted (the owner, 2026-11-29: it "doesn't look like something I have to fill. I can easily save the
+              // trade that way"): a soft panel with the question at body size and the three answers as buttons.
+              <div role="group" aria-labelledby="hdie" style={{ display: "flex", flexDirection: "column", gap: "8px", marginTop: "4px", padding: "12px", borderRadius: "var(--r-md)", background: "var(--surface-inset)", border: "1px solid var(--border-subtle)" }}>
+                <span id="hdie" style={{ fontSize: "14px", lineHeight: "20px", fontWeight: 500, color: "var(--text-1)" }}>
                   How did it end?
                 </span>
-                {outcomes.map((o, i) => (
-                  <Fragment key={o.key}>
-                    {i ? (
-                      <span aria-hidden="true" className="lbl" style={{ fontSize: "12px" }}>
-                        ·
-                      </span>
-                    ) : null}
-                    <button type="button" onClick={() => endAs(o.key)} style={{ font: "inherit", fontSize: "12px", lineHeight: "16px", fontWeight: 500, color: "var(--text-1)", background: "transparent", border: 0, padding: "4px 0", minHeight: "24px", cursor: "pointer", display: "inline-flex", gap: "4px" }}>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+                  {outcomes.map((o) => (
+                    <button key={o.key} type="button" className="btn btn-g" onClick={() => endAs(o.key)} style={{ flex: "1 1 0", justifyContent: "center", gap: "4px", whiteSpace: "nowrap" }}>
                       {OUTCOME_LABEL[o.key]}
-                      <span style={{ color: tone(o.r) }}>{fr(o.r)}</span>
+                      <span className="num" style={{ color: tone(o.r) }}>{fr(o.r)}</span>
                     </button>
-                  </Fragment>
-                ))}
+                  ))}
+                </div>
               </div>
             ) : null}
           </section>

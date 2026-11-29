@@ -642,10 +642,13 @@ Why: the owner, 2026-11-22: an empty result box gives "no way the user knows wha
 and "we need to ensure it's not too much admin work". Approved wording: "How did it end?", "Target", "Stop",
 "Breakeven", each with its R, and an "R" after the result box. Source: `outcomeChoices` and `outcomePatch` in
 `src/lib/story.ts`, the numbers line in `ChartStory.tsx`.
-- **One quiet line under the numbers** while a taken trade has entry and stop but no result: "How did it end?
-  Target +5.3R · Stop −1.0R · Breakeven 0.0R" (12px; each R in its tone). One tap fills **Exit** with the
+- **A highlighted question under the numbers** while a taken trade has entry and stop but no result (the
+  owner, 2026-11-29: the old 12px line "doesn't look like something I have to fill. I can easily save the trade
+  that way"; then "let's try highlighting 'How did it end' a bit more"): a soft inset panel (`--surface-inset`,
+  `--r-md`, subtle border, 12px padding) with "How did it end?" at 14px/500 and the answers as equal ghost
+  buttons, "Target +5.3R", "Stop −1.0R", "Breakeven 0.0R" (each R in its tone). One tap fills **Exit** with the
   target, stop or entry price and the R follows from the prices, so Exit and result always agree. "Target" only
-  with a target. The line goes once there is a result; no toast (the numbers glow). Hidden while a number is
+  with a target. The panel goes once there is a result; no toast (the numbers glow). Hidden while a number is
   being edited, and for any status but Taken.
 - **Anything else** is typed into Exit (already in the line) and the R follows; or the R itself, in the result
   box, which shows "R" after it.
