@@ -775,6 +775,20 @@ Databricks (filled values marked as new), Lyssna and Lightfield (the error in pl
   stopped). The model that answered last is asked first for 10 minutes; one that said it was busy is asked last
   for 2. The card's "Busy right now, trying again…" shows when the next model is asked. Chart reading uses the
   same client.
+- **"What you said" is tidied, not rewritten** (the owner, 2026-11-29: "make the original words that we said be a
+  little bit refined… it shouldn't drift from the original, but correct little mistakes and correct stutterings so
+  that it can be fit for later review"). The transcript drops stutters, repeated words and fillers, fixes small
+  grammar slips and words clearly misheard in trading talk ("caps" for "gaps" next to fair value gaps), and keeps
+  the trader's own words, order and meaning: nothing summarised, shortened, reworded or added; an unclear part is
+  left as said (`voiceSchema` and `voicePrompt` in `src/lib/voicePrompt.ts`).
+- **Reflection reads as a reflection** (the owner, 2026-11-29: "the reflection part doesn't read like reflection",
+  on "Wait for price to reach the FVG for the entry before holding long-term, and take profits at the immediate
+  low…", which read as rules). It is now the trader looking back, in the first person and past tense: what went
+  well or wrong, why, and what they'd keep or change, in their own reasoning, 1 to 3 short sentences, never a list
+  of rules. For that note: "I got greedy and held for the weekly low when I should have taken profit at the
+  intermediate low, or at least moved my stop to breakeven on a day trade. Holding that long would only have made
+  sense if I'd waited for price to reach the FVG before entering." Before / during stays short shorthand. Notes
+  already filled keep their text; Re-record writes them the new way.
 
 ## Pair picker (search or type, nothing limited)
 Why: the owner, 2026-11-22: the Pair menu only offered nine fixed pairs, so anyone trading crosses, indices,

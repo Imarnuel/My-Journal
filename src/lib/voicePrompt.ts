@@ -26,9 +26,17 @@ export function voiceSchema(ctx: VoiceContext) {
     type: "object",
     properties: {
       unclear: { type: "boolean", description: "True when the recording has no understandable speech (noise, silence, mumbling)." },
-      transcript: { type: "string", description: "What was said, word for word, in the language spoken. Wrap each phrase that produced a tag, the setup, the plan or the headspace in [[double brackets]]." },
+      transcript: {
+        type: "string",
+        description:
+          "What was said, in the language spoken, lightly cleaned so it reads well later: drop stutters, repeated words and fillers (um, uh, you know, so basically), fix small grammar slips and words clearly misheard in trading talk (caps for gaps next to fair value gaps, for example). Keep the trader's own words, order, voice and meaning: never summarise, shorten, reword or add. If a part is unclear, leave it as said. Wrap each phrase that produced a tag, the setup, the plan or the headspace in [[double brackets]].",
+      },
       before: { type: "string", description: "Before / during: why the trade was taken and how it was managed. 1 to 3 short lines, your own words, no 'I'. Empty if the note says nothing about it." },
-      reflection: { type: "string", description: "What to keep or change, from what was said. If nothing reflective was said but one clearly follows from the note, write it. Otherwise empty. Never invent a lesson the note doesn't support." },
+      reflection: {
+        type: "string",
+        description:
+          "The trader looking back on the trade, in the first person ('I'), past tense, plain and honest: what went well or wrong, why, and what they'd keep or do differently next time. Use their own reasoning and words. 1 to 3 short sentences. Not a rule or an instruction to themselves. If nothing reflective was said but one clearly follows from the note, write it the same way. Otherwise empty. Never invent a lesson the note doesn't support.",
+      },
       reflection_inferred: { type: "boolean", description: "True when the reflection was inferred rather than said." },
       setup: { ...setup, description: "The user's setup this trade was, only if the note clearly names or describes it. Otherwise null." },
       tags: {
@@ -62,7 +70,8 @@ export function voicePrompt(ctx: VoiceContext): string {
     "You turn a trader's spoken note about one trade into their journal entry.",
     `The note is in ${ctx.language}. Write everything in ${ctx.language}.`,
     "Only use what the note says. Never guess prices, results or details that weren't said.",
-    "Write the two notes short and plain, in your own words, like the trader's own shorthand.",
+    "Write Before / during short and plain, like the trader's own shorthand. Write Reflection as the trader thinking back in their own voice, never as a list of rules.",
+    "The transcript is what they said, only tidied: no stutters or fillers, small slips fixed, nothing reworded or left out.",
     `The trader's setups: ${ctx.setups.length ? ctx.setups.join(", ") : "none yet"}.`,
     `The trader's tags (kind): ${tags}.`,
     `Headspace options: ${ctx.headspaces.join(", ")}. Pick the closest one to how they felt (for example greedy or euphoric is Overconfident, FOMO or impatient is Rushed, scared or hesitant is Anxious, angry or revenge is Frustrated), only from these.`,

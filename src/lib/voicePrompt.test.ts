@@ -38,6 +38,14 @@ describe("what Gemini is asked", () => {
     expect(p).toContain("Moved stop (Mistake)");
     expect(p).toContain("in English");
   });
+  it("asks for a tidied transcript, not a rewrite, and a reflection in the trader's own voice (the owner, 2026-11-29)", () => {
+    const sc = voiceSchema(ctx) as { properties: Record<string, { description: string }> };
+    expect(sc.properties.transcript.description).toMatch(/stutters/);
+    expect(sc.properties.transcript.description).toMatch(/never summarise, shorten, reword or add/);
+    expect(sc.properties.reflection.description).toMatch(/first person/);
+    expect(sc.properties.reflection.description).toMatch(/Not a rule or an instruction/);
+    expect(voicePrompt(ctx)).toMatch(/never as a list of rules/);
+  });
   it("the answer's setup and headspace can only be from the user's lists, or null", () => {
     const sc = voiceSchema(ctx) as { properties: Record<string, { enum?: unknown[] }> };
     expect(sc.properties.setup.enum).toEqual(["4H supply pullback", "London breakout", null]);
