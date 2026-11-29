@@ -783,12 +783,15 @@ Databricks (filled values marked as new), Lyssna and Lightfield (the error in pl
   left as said (`voiceSchema` and `voicePrompt` in `src/lib/voicePrompt.ts`).
 - **Reflection reads as a reflection** (the owner, 2026-11-29: "the reflection part doesn't read like reflection",
   on "Wait for price to reach the FVG for the entry before holding long-term, and take profits at the immediate
-  low…", which read as rules). It is now the trader looking back, in the first person and past tense: what went
-  well or wrong, why, and what they'd keep or change, in their own reasoning, 1 to 3 short sentences, never a list
-  of rules. For that note: "I got greedy and held for the weekly low when I should have taken profit at the
-  intermediate low, or at least moved my stop to breakeven on a day trade. Holding that long would only have made
-  sense if I'd waited for price to reach the FVG before entering." Before / during stays short shorthand. Notes
-  already filled keep their text; Re-record writes them the new way.
+  low…", which read as rules; then "it should stay close to my words, but refined and structured. since my
+  original can still be viewed"). It is the trader's own reflection, refined and put in order: the main point in
+  one short sentence, then what happened and why, then what they'd keep or do differently. First person, past
+  tense, 2 to 4 short sentences, close to their own words and phrases (grammar tidied, repetition cut), never a list
+  of rules or new wording. For that note: "I held the trade too long. I was supposed to take my profits at the
+  intermediate low, but I was greedy and wanted to target the lows. Since it was a day trade, I should have at
+  least put my stop to breakeven. Holding that long would only have been valid if I'd waited for price to reach
+  the FVG before taking the entry." Before / during stays short shorthand. Notes already filled keep their text;
+  Re-record writes them the new way.
 
 ## Pair picker (search or type, nothing limited)
 Why: the owner, 2026-11-22: the Pair menu only offered nine fixed pairs, so anyone trading crosses, indices,

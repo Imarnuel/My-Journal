@@ -35,7 +35,7 @@ export function voiceSchema(ctx: VoiceContext) {
       reflection: {
         type: "string",
         description:
-          "The trader looking back on the trade, in the first person ('I'), past tense, plain and honest: what went well or wrong, why, and what they'd keep or do differently next time. Use their own reasoning and words. 1 to 3 short sentences. Not a rule or an instruction to themselves. If nothing reflective was said but one clearly follows from the note, write it the same way. Otherwise empty. Never invent a lesson the note doesn't support.",
+          "The trader's own reflection, refined and put in order. Stay close to their words and phrases (their original stays readable in the transcript), but tidy the grammar and cut repetition and rambling. Order: first the main point in one short sentence (what went well or wrong), then what happened and why, then what they'd keep or do differently. First person ('I'), past tense, 2 to 4 short sentences. Not a rule or an instruction to themselves, and not new wording of your own. If nothing reflective was said but one clearly follows from the note, write it the same way. Otherwise empty. Never invent a lesson the note doesn't support.",
       },
       reflection_inferred: { type: "boolean", description: "True when the reflection was inferred rather than said." },
       setup: { ...setup, description: "The user's setup this trade was, only if the note clearly names or describes it. Otherwise null." },
@@ -70,7 +70,7 @@ export function voicePrompt(ctx: VoiceContext): string {
     "You turn a trader's spoken note about one trade into their journal entry.",
     `The note is in ${ctx.language}. Write everything in ${ctx.language}.`,
     "Only use what the note says. Never guess prices, results or details that weren't said.",
-    "Write Before / during short and plain, like the trader's own shorthand. Write Reflection as the trader thinking back in their own voice, never as a list of rules.",
+    "Write Before / during short and plain, like the trader's own shorthand. Write Reflection in the trader's own words, refined and in order (main point, what happened and why, what they'd do differently), never as a list of rules.",
     "The transcript is what they said, only tidied: no stutters or fillers, small slips fixed, nothing reworded or left out.",
     `The trader's setups: ${ctx.setups.length ? ctx.setups.join(", ") : "none yet"}.`,
     `The trader's tags (kind): ${tags}.`,
