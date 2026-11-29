@@ -109,6 +109,7 @@ function StoryScreen({ id }: { id: string | null }) {
   // The story as of the latest render, for answers that arrive later (a voice note read by Gemini).
   const VOICE = useVoice();
   const storyRef = useRef<Story | null>(story);
+  const statusByHand = useRef(false);
   storyRef.current = story;
 
   // UI state
@@ -457,14 +458,15 @@ function StoryScreen({ id }: { id: string | null }) {
   /** The answer lands on this page: fill from the story as it is now, glow, and say what was filled. */
   const applyVoice = (res: VoiceNoteFill, rec?: Recording) => {
     const cur = storyRef.current ?? s;
-    const { patch, filled, newKinds } = applyVoiceNote(cur, res);
+    const { patch, filled, newKinds } = applyVoiceNote(cur, res, { statusByHand: statusByHand.current });
     const prev = prevOf(cur, patch);
     registerKinds(newKinds);
     update(patch);
     if (rec) keepRecording(rec.blob);
     // What it filled glows together, new tags arrive in a short wave (not on reduced motion, handled in CSS).
     // Cleared after the glow so it never replays.
-    const keys = (["before", "refl", "setup", "tags", "mistakes", "followed", "headspace"] as const).filter((k) => k in patch);
+    const keys: string[] = (["before", "refl", "setup", "tags", "mistakes", "followed", "headspace"] as const).filter((k) => k in patch);
+    if ("status" in patch || "account" in patch || "numbers" in patch) keys.push("facts");
     setJustFilled(new Set(keys));
     setNewTags([...(patch.tags ?? []).filter((t) => !cur.tags.includes(t)), ...(patch.mistakes ?? []).filter((t) => !cur.mistakes.includes(t))]);
     readTimers.current.push(setTimeout(() => (setJustFilled(new Set()), setNewTags([])), 1400));
@@ -649,6 +651,7 @@ function StoryScreen({ id }: { id: string | null }) {
   const setupNames = setups.filter((x) => !x.archived).map((x) => x.name);
 
   const pick = (k: keyof Story) => (v: string) => {
+    if (k === "status") statusByHand.current = true; // a voice note never changes a status picked by hand
     update({ [k]: v } as Partial<Story>);
     menu.close();
   };
@@ -1484,6 +1487,7 @@ function voiceContext(): VoiceContext {
     setups: st.setups.filter((x) => !x.archived).map((x) => x.name),
     tags: [...st.tags].sort((a, b) => b.n - a.n).map((t) => ({ t: t.t, k: t.k })),
     headspaces: HEADSPACE,
+    accounts: st.accounts.filter((a) => !a.archived).map((a) => a.name),
     language: (st.settings.voiceLanguage as string | undefined) ?? SETTINGS_DEFAULTS.voiceLanguage,
   };
 }

@@ -306,7 +306,7 @@ export function nextId(entries: Pick<Entry, "id">[]): string {
  * What a voice note fills: both notes and every detail the user hasn't set. Never overwrites a value
  * that is already there (01-decisions.md, Purpose and Notes). Returns the change and the toast parts.
  */
-export function applyVoiceNote(s: Story, fill: VoiceNoteFill): { patch: Partial<Story>; filled: string[]; newKinds: Record<string, TagKind> } {
+export function applyVoiceNote(s: Story, fill: VoiceNoteFill, opts: { statusByHand?: boolean } = {}): { patch: Partial<Story>; filled: string[]; newKinds: Record<string, TagKind> } {
   const patch: Partial<Story> = { voice: true, voiceLen: fill.length, transcript: fill.transcript };
   const filled: string[] = [];
   const newKinds: Record<string, TagKind> = {};
@@ -341,8 +341,18 @@ export function applyVoiceNote(s: Story, fill: VoiceNoteFill): { patch: Partial<
     patch.headspace = fill.headspace;
     filled.push("headspace");
   }
+  // "I didn't take it", "my order never filled": the status, only while it's still the default Taken and wasn't
+  // picked by hand. The account, only while none is picked (the owner, 2026-11-29; DESIGN.md › Voice note feedback).
+  if (fill.status && fill.status !== s.status && s.status === "Taken" && !opts.statusByHand) {
+    patch.status = fill.status;
+    filled.push("status");
+  }
+  if (fill.account && !s.account) {
+    patch.account = fill.account;
+    filled.push("account");
+  }
   // "Hit my target", "stopped out": the result, only while the trade has none and Exit is empty.
-  if (fill.outcome && !s.numbers.exit) {
+  if (fill.outcome && !s.numbers.exit && (patch.status ?? s.status) === "Taken") {
     const o = outcomePatch(s, fill.outcome);
     if (o) Object.assign(patch, o), filled.push("result");
   }

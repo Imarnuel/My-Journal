@@ -209,4 +209,15 @@ describe("how did it end? (DESIGN.md › Result)", () => {
     const typed = { ...gj(), numbers: { ...gj().numbers, exit: "210.100" } };
     expect(applyVoiceNote(typed, { ...fill, outcome: "target" }).patch.numbers).toBeUndefined();
   });
+  it("a voice note fills the status and the account when it says them, never over a choice made by hand (the owner, 2026-11-29)", () => {
+    const blank = { ...gj(), account: "" };
+    const said = applyVoiceNote(blank, { ...fill, status: "Watched", account: "Funded 100K", outcome: "stop" });
+    expect(said.patch).toMatchObject({ status: "Watched", account: "Funded 100K" });
+    expect(said.patch.numbers).toBeUndefined(); // a watched setup has no result
+    expect(said.filled).toEqual(expect.arrayContaining(["status", "account"]));
+    // Status picked by hand, or already something other than the default, and an account already chosen: kept.
+    expect(applyVoiceNote(blank, { ...fill, status: "Watched" }, { statusByHand: true }).patch.status).toBeUndefined();
+    expect(applyVoiceNote({ ...blank, status: "Not filled" }, { ...fill, status: "Watched" }).patch.status).toBeUndefined();
+    expect(applyVoiceNote({ ...blank, account: "Main account" }, { ...fill, account: "Funded 100K" }).patch.account).toBeUndefined();
+  });
 });

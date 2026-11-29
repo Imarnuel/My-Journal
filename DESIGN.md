@@ -614,7 +614,7 @@ action. Same on New chart story and the chart story page. Source: `ChartStory.ts
 
 ## Trade log rows: your words first
 Why: the owner, 2026-11-29: "let's get rid of redundant info in each log, it looks choked", then, after Mobbin
-research into journaling apps, "build it" with "let's use pills for the tags, transparent pills". References:
+research into journaling apps, "build it". References:
 [How We Feel](https://mobbin.com/screens/6fc44b06-c820-4a59-b8ff-78e6bbf73032) (three short lines and one picture),
 [Liven](https://mobbin.com/screens/8d10063c-ceff-4668-a314-0714cded6d09) and
 [Otter](https://mobbin.com/screens/8332cb63-54d5-4dab-b065-ef8c34553933) (the person's words are the row),
@@ -622,8 +622,9 @@ research into journaling apps, "build it" with "let's use pills for the tags, tr
 `src/screens/tradelog/Rows.tsx`, `.kjrow` in `globals.css`.
 - **A row, top to bottom**: the pair, direction chip and result; **your words**, one line at 14px in `--text-2`
   (the Reflection, else Before / during; an analysis shows its plan); **one quiet line** at 12px in `--text-3`:
-  date, then anything unusual, then the setup; mistakes end it with their warning icon; **your tags** as transparent
-  pills (`--r-xs`, 1px `--border`, no fill, 12px `--text-2`) on their own line, only when there are tags.
+  date, then anything unusual, then the setup; mistakes end it with their warning icon; **your tags** as one line,
+  the tag icon and the names at 12px in `--text-2`, only when there are tags. (Tags were transparent pills for a
+  day; the owner had them reverted, 2026-11-29: they read like the Long / Short chip beside the pair.)
 - **The usual is left unsaid**: no "Taken" (Running, Watched, Not filled, Before trading show), no "Followed" ("Not
   followed" shows), no "Unsorted"; the account only when the journal has more than one (archived aside) or the trade
   was on two.
@@ -631,7 +632,8 @@ research into journaling apps, "build it" with "let's use pills for the tags, tr
   dashed tile that is still the drop, paste or choose zone (its words for screen readers and as a tooltip).
 - "Add a note" and the "…" menu stay at the row's end. On a phone: the text, an 88px chart and the actions stacked
   in a narrow column, "Add a note" as its mic alone (named for screen readers).
-- **Grid cards** follow the same rules: your words as one 12px line under the pair line, no "Unsorted".
+- **Grid cards** stay chart-first: no notes on the card (the owner, 2026-11-29: "why did you include the notes inside
+  the trade log card list … remove it"), and no "Unsorted".
 
 ## Save goes back to the Trade log
 Why: the owner, 2026-11-29: "when I save a log, let it go back to trade log". Save story on a new chart story adds
@@ -823,6 +825,11 @@ Databricks (filled values marked as new), Lyssna and Lightfield (the error in pl
   stopped). The model that answered last is asked first for 10 minutes; one that said it was busy is asked last
   for 2. The card's "Busy right now, trying again…" shows when the next model is asked. Chart reading uses the
   same client.
+- **The note fills Status and Account when you say them** (the owner, 2026-11-29, "yeah" to: should the voice
+  note fill Status and Account?). "I didn't take it" makes the story Watched, "my order never filled" Not filled,
+  an account named (only one of the trader's own, spelled as in Accounts) fills Account. The status changes only
+  while it is still the default Taken and wasn't picked by hand; the account only while none is picked. A note
+  that makes it Watched or Not filled fills no result. The toast lists "status" and "account"; the facts glow.
 - **"What you said" is tidied, not rewritten** (the owner, 2026-11-29: "make the original words that we said be a
   little bit refined… it shouldn't drift from the original, but correct little mistakes and correct stutterings so
   that it can be fit for later review"). The transcript drops stutters, repeated words and fillers, fixes small

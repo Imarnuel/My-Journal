@@ -55,6 +55,21 @@ describe("what Gemini is asked", () => {
   });
 });
 
+describe("status and account from the note (the owner, 2026-11-29)", () => {
+  const withAccts = { ...ctx, accounts: ["Main account", "Funded 100K"] };
+  it("asks for them, the account only from the trader's own list", () => {
+    const sc = voiceSchema(withAccts) as { properties: Record<string, { enum?: unknown[] }>; required: string[] };
+    expect(sc.properties.status.enum).toEqual(["Taken", "Watched", "Not filled", null]);
+    expect(sc.properties.account.enum).toEqual(["Main account", "Funded 100K", null]);
+    expect(sc.required).toEqual(expect.arrayContaining(["status", "account"]));
+    expect(voicePrompt(withAccts)).toContain("accounts: Main account, Funded 100K");
+  });
+  it("keeps the trader's spelling, and drops anything not on the lists", () => {
+    expect(fillFromAnswer({ ...answer, status: "Watched", account: "funded 100k" }, withAccts, 30)).toMatchObject({ status: "Watched", account: "Funded 100K" });
+    expect(fillFromAnswer({ ...answer, status: "Maybe", account: "Prop firm" }, withAccts, 30)).toMatchObject({ status: null, account: null });
+  });
+});
+
 describe("how the answer is trusted", () => {
   it("maps onto the user's own spellings and kinds; drops tags without a valid kind; keeps the length", () => {
     const r = fillFromAnswer(answer, ctx, 84);

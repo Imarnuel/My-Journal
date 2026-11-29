@@ -254,8 +254,7 @@ html.theme-fade, html.theme-fade *, html.theme-fade *::before, html.theme-fade *
 .kjrow-meta { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 12px; line-height: 16px; color: var(--text-3); white-space: nowrap; }
 .kjrow-one { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kjrow-mistakes { display: inline-flex; align-items: center; gap: 4px; color: var(--text-2); }
-.kjrow-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 2px; }
-.kjrow-tag { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: var(--r-xs); corner-shape: squircle; border: 1px solid var(--border); background: transparent; color: var(--text-2); font-size: 12px; line-height: 16px; }
+.kjrow-tagline { color: var(--text-2); }
 .kjrow-chart { width: 128px; }
 .kjrow-more { font-size: 12px; line-height: 16px; color: var(--text-3); }
 .kjrow-act { display: flex; justify-content: flex-end; align-items: center; gap: 8px; min-width: 170px; }

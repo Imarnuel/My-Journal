@@ -15,12 +15,16 @@ export type VoiceContext = {
   headspaces: string[];
   /** Settings › Voice notes › Language. */
   language: string;
+  /** The trader's accounts (names exactly as in Accounts), not archived. */
+  accounts?: string[];
 };
 
 const KINDS: TagKind[] = ["Good", "Mistake", "Neutral"];
 
 /** Shape Gemini must answer in (JSON Schema, structured output). Enums use the user's own lists. */
 export function voiceSchema(ctx: VoiceContext) {
+  const accts = ctx.accounts ?? [];
+  const account = accts.length ? { type: ["string", "null"], enum: [...accts, null] } : { type: "null" };
   const setup = ctx.setups.length ? { type: ["string", "null"], enum: [...ctx.setups, null] } : { type: "null" };
   return {
     type: "object",
@@ -53,13 +57,19 @@ export function voiceSchema(ctx: VoiceContext) {
       },
       plan_followed: { type: ["boolean", "null"], description: "True if the note says the plan was followed, false if it says it wasn't, null if it doesn't say." },
       headspace: { type: ["string", "null"], enum: [...ctx.headspaces, null], description: "How the trader felt, only if said or clearly implied. Otherwise null." },
+      status: {
+        type: ["string", "null"],
+        enum: ["Taken", "Watched", "Not filled", null],
+        description: "Only if said: 'Taken' (they took the trade), 'Watched' (they saw it and didn't take it), 'Not filled' (their order never triggered). Null if not said.",
+      },
+      account: { ...account, description: "The trader's account this trade was on, only if they name it or clearly describe it. Otherwise null." },
       outcome: {
         type: ["string", "null"],
         enum: ["target", "stop", "breakeven", null],
         description: "How the trade ended, only if said: 'target' (hit the target or take profit), 'stop' (stopped out, hit the stop loss), 'breakeven' (closed at the entry price). Null for anything else, a partial close, or if not said.",
       },
     },
-    required: ["unclear", "transcript", "before", "reflection", "reflection_inferred", "setup", "tags", "plan_followed", "headspace", "outcome"],
+    required: ["unclear", "transcript", "before", "reflection", "reflection_inferred", "setup", "tags", "plan_followed", "headspace", "status", "account", "outcome"],
   };
 }
 
@@ -74,6 +84,7 @@ export function voicePrompt(ctx: VoiceContext): string {
     "The transcript is what they said, only tidied: no stutters or fillers, small slips fixed, nothing reworded or left out.",
     `The trader's setups: ${ctx.setups.length ? ctx.setups.join(", ") : "none yet"}.`,
     `The trader's tags (kind): ${tags}.`,
+    `The trader's accounts: ${ctx.accounts?.length ? ctx.accounts.join(", ") : "none yet"}.`,
     `Headspace options: ${ctx.headspaces.join(", ")}. Pick the closest one to how they felt (for example greedy or euphoric is Overconfident, FOMO or impatient is Rushed, scared or hesitant is Anxious, angry or revenge is Frustrated), only from these.`,
     "If there is no understandable speech, set unclear to true and leave everything else empty or null.",
   ].join("\n");
@@ -142,5 +153,7 @@ export function fillFromAnswer(raw: unknown, ctx: VoiceContext, seconds: number)
     followed: typeof a.plan_followed === "boolean" ? a.plan_followed : planFromTags,
     headspace,
     outcome: a.outcome === "target" || a.outcome === "stop" || a.outcome === "breakeven" ? a.outcome : null,
+    status: a.status === "Taken" || a.status === "Watched" || a.status === "Not filled" ? a.status : null,
+    account: typeof a.account === "string" ? (ctx.accounts ?? []).find((x) => x.toLowerCase() === a.account!.toString().toLowerCase()) ?? null : null,
   };
 }

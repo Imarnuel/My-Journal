@@ -7,7 +7,7 @@ import { isImage, rowFacts, thumbs, type Thumbs } from "../../lib/tradelog";
 import { returnFocus } from "./FilterMenu";
 import { landingClass } from "../../components/primitives/landing";
 import { stableChartKey } from "../../data/store";
-import { IcBook, IcCalendar, IcChangeDate, IcExcluded, IcImage, IcMic, IcMore, IcStats, IcStatus, IcTrash, IcMistake } from "./icons";
+import { IcTag, IcBook, IcCalendar, IcChangeDate, IcExcluded, IcImage, IcMic, IcMore, IcStats, IcStatus, IcTrash, IcMistake } from "./icons";
 
 export type RowActions = {
   menuOpen: boolean;
@@ -251,12 +251,10 @@ export function ListRow({ e, a, fresh, acct = true }: { e: Entry; a: RowActions;
           ) : null}
         </span>
         {!analysis && e.tags.length ? (
-          <span className="kjrow-tags" aria-label={`Tags: ${e.tags.join(", ")}`}>
-            {e.tags.map((tg) => (
-              <span key={tg} className="kjrow-tag">
-                {tg}
-              </span>
-            ))}
+          <span className="kjrow-meta kjrow-tagline">
+            <IcTag s={14} />
+            <span className="ksr">Tags:</span>
+            <span className="kjrow-one">{e.tags.join(", ")}</span>
           </span>
         ) : null}
       </div>
@@ -287,7 +285,6 @@ export function GridCard({ e, a, fresh }: { e: Entry; a: RowActions; fresh?: boo
   const f = rowFacts(e);
   const t = thumbs(e);
   const open = useOpenOnClick(story(e));
-  const gWords = (e.refl || e.before || "").trim();
   return (
     <li className={fresh ? "card tcard kbatch" : "card tcard"} onClick={open} style={{ listStyle: "none", display: "flex", flexDirection: "column", gap: "8px", padding: "12px", borderRadius: "var(--r-card)", minWidth: 0 }}>
       {asksCharts(e, t) ? <DropZone a={a} grid /> : null}
@@ -311,12 +308,6 @@ export function GridCard({ e, a, fresh }: { e: Entry; a: RowActions; fresh?: boo
           {f.gres}
         </span>
       </div>
-      {/* Your words, one line, as on the list (DESIGN.md › Trade log rows). */}
-      {gWords ? (
-        <span className="kjrow-words" style={{ fontSize: "12px", lineHeight: "16px" }} title={gWords}>
-          {gWords}
-        </span>
-      ) : null}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px" }}>
         <span style={{ display: "flex", flexDirection: "column", gap: "4px", minWidth: 0 }}>
           <span className="kfact kfact-s">

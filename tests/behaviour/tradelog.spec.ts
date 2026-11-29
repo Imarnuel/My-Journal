@@ -342,7 +342,7 @@ test("MT5 trade without charts: the drop zone is a file picker; the chosen image
   // The upload shows at once (blob:) and is then saved as a data URL so it survives a reload.
   await expect(row.getByRole("img", { name: "Your chart" })).toHaveAttribute("src", /^(blob|data):/);
   await expect(row.getByText("Drop, paste or choose charts")).toHaveCount(0);
-  await expect(row.locator(".kjrow-tag")).toHaveText(["Trend continuation", "Liquidity sweep"]); // now reads as a taken trade with charts
+  await expect(row.locator(".kjrow-tagline")).toContainText("Trend continuation, Liquidity sweep"); // now reads as a taken trade with charts
   // The same chart leads the card in Grid view, from the shared store.
   await page.getByRole("button", { name: "Grid view" }).click();
   await expect(rows(page).nth(3).getByRole("img", { name: "Your chart" })).toBeVisible();

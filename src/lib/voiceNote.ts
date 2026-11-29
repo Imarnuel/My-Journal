@@ -30,6 +30,10 @@ export type VoiceNoteFill = {
   headspace: string | null;
   /** How the trade ended, only if said: hit the target, stopped out, or closed at breakeven (DESIGN.md › Result). */
   outcome?: Outcome | null;
+  /** Taken, Watched or Not filled, only if said ("didn't take it", "my order never filled"). */
+  status?: "Taken" | "Watched" | "Not filled" | null;
+  /** One of the trader's accounts, only if named. */
+  account?: string | null;
 };
 
 export type Outcome = "target" | "stop" | "breakeven";

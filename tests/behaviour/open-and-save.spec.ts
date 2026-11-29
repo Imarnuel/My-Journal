@@ -47,12 +47,12 @@ test("the entry's own controls keep their action", async ({ page }) => {
 });
 
 test("selecting text in an entry doesn't open it", async ({ page }) => {
-  const t = row(page, 4).locator(".kjrow-meta");
+  const t = row(page, 4).locator(".kjrow-meta").first();
   await t.selectText();
   await t.click({ position: { x: 4, y: 4 } }).catch(() => {});
   // A click that ends a selection keeps the selection; the page stays on the log.
   await page.evaluate(() => document.getSelection()?.selectAllChildren(document.querySelector("li.trow:nth-of-type(4) .kjrow-meta")!));
-  await row(page, 4).locator(".kjrow-meta").dispatchEvent("click", { button: 0 });
+  await row(page, 4).locator(".kjrow-meta").first().dispatchEvent("click", { button: 0 });
   await expect(page).toHaveURL(/\/log$/);
 });
 
