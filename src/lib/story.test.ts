@@ -219,5 +219,7 @@ describe("how did it end? (DESIGN.md › Result)", () => {
     expect(applyVoiceNote(blank, { ...fill, status: "Watched" }, { statusByHand: true }).patch.status).toBeUndefined();
     expect(applyVoiceNote({ ...blank, status: "Not filled" }, { ...fill, status: "Watched" }).patch.status).toBeUndefined();
     expect(applyVoiceNote({ ...blank, account: "Main account" }, { ...fill, account: "Funded 100K" }).patch.account).toBeUndefined();
+    // The account a new story only started on (your last story's) gives way to the one the note names.
+    expect(applyVoiceNote({ ...blank, account: "Main account" }, { ...fill, account: "Funded 100K" }, { accountAuto: true }).patch.account).toBe("Funded 100K");
   });
 });

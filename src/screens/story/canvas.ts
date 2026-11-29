@@ -66,8 +66,21 @@ export function newStoryStart(): Story {
 }
 
 /**
+ * The account a new story starts on (the owner, 2026-11-29; DESIGN.md › Account on the story): your last story's
+ * account, like a note landing in the notebook you're in; with one account, that one; else the first real account.
+ * Always shown at the top of the story, and a voice note that names another account replaces it.
+ */
+function startAccount(accounts: { name: string; practice?: boolean }[]): string {
+  if (accounts.length === 1) return accounts[0].name;
+  const names = new Set(accounts.map((a) => a.name));
+  const num = (id: string) => Number(id.replace(/\D/g, "")) || 0;
+  const last = [...useStore.getState().entries].filter((e) => e.account && names.has(e.account)).sort((a, b) => num(b.id) - num(a.id))[0];
+  return last?.account ?? (accounts.find((a) => !a.practice) ?? accounts[0])?.name ?? "";
+}
+
+/**
  * Where New chart story starts in the real journal: nothing read, nothing set, dated now (until a
- * screenshot or the owner gives it a date), on the first real account if there is one.
+ * screenshot or the owner gives it a date), on the account of your last story (startAccount).
  */
 function blankStory(): Story {
   const now = new Date();
@@ -77,7 +90,7 @@ function blankStory(): Story {
     pair: "",
     dir: null,
     status: "Taken",
-    account: (accounts.find((a) => !a.practice) ?? accounts[0])?.name ?? "",
+    account: startAccount(accounts),
     date: localDate(now),
     time,
     session: sessionOf(time, (useStore.getState().settings.sessions as [string, string, string][] | undefined) ?? DEFAULT_SESSIONS),

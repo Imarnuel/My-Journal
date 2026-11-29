@@ -637,6 +637,23 @@ research into journaling apps, "build it". References:
 - **Grid cards** stay chart-first: no notes on the card (the owner, 2026-11-29: "why did you include the notes inside
   the trade log card list … remove it"), and no "Unsorted".
 
+## Account on the story
+Why: the owner, 2026-11-29: fields that can't be read from the charts, like "trading account", "shouldn't be easy to
+miss"; asked to learn from journaling apps and the value prop, then "build it". References: [Evernote](https://mobbin.com/screens/3cb92c7a-178d-4d01-968f-a08be64fcc45)
+and [Retro](https://mobbin.com/screens/feac351d-365f-4324-9032-6535e607a326) (an entry lands where you are),
+[Granola](https://mobbin.com/screens/b50f40ac-c144-4dc8-a44e-4b6b2cb49d87) and [Attio](https://mobbin.com/screens/dfa751fd-6d3b-481b-bb10-c54db588cca5)
+(the context as a chip by the title, an action phrase when missing), [Apple Journal](https://mobbin.com/screens/1dbca4ce-1df1-4834-bd4b-074917edaf93)
+(sorting later). Source: `startAccount` in `src/screens/story/canvas.ts`, `acctChip` in `ChartStory.tsx`, `.kacct`.
+- **A new story starts on your last story's account** (the newest story whose account still exists); with one
+  account, that one; with no story yet, the first real account. It is a visible start, not a fixed default.
+- **Shown at the top, under the title**, as one quiet chip (account icon, name, chevron; 14px/500, no border,
+  hover fill), on new and saved stories. It opens the account menu (with search) and "New account" under the
+  options. No account picked: "+ Add account". No accounts at all: "+ Add account" opens Add account.
+- **The facts line no longer has Account**, and a saved story's line under its title drops the account
+  ("Taken · Mon 16 Nov, 09:45 · London"): the chip says it.
+- **A voice note naming another account replaces the one a new story started on**, until you pick one by hand.
+- Stories without an account can still be assigned together from Accounts › No account.
+
 ## Save goes back to the Trade log
 Why: the owner, 2026-11-29: "when I save a log, let it go back to trade log". Save story on a new chart story adds
 it and opens the Trade log, with the toast "<pair> saved to your trade log". Charts or a voice note still being
@@ -733,7 +750,8 @@ Source: `src/screens/Accounts.tsx`, `AddAccount.tsx`.
   go to" row is gone.
 - **Add account without MT5** shows only "You'll confirm each trade's numbers from your screenshot instead."
   The "Make this the default…" checkbox is gone.
-- A chart story's account is chosen on the story itself, as before.
+- A chart story's account is chosen on the story itself, as before. (Since 2026-11-29 a new story starts on your
+  last story's account, shown at its top: DESIGN.md › Account on the story. Still no fixed default.)
 
 ## Answers to the build's open questions (2026-11-20)
 The owner answered `docs/DECISIONS-NEEDED.md` one question at a time. Those kept as built are listed there;

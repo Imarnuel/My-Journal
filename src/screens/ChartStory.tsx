@@ -110,6 +110,8 @@ function StoryScreen({ id }: { id: string | null }) {
   const VOICE = useVoice();
   const storyRef = useRef<Story | null>(story);
   const statusByHand = useRef(false);
+  // A new story starts on your last story's account; until you pick one, a voice note naming another replaces it.
+  const accountAuto = useRef(!entry);
   storyRef.current = story;
 
   // UI state
@@ -458,7 +460,7 @@ function StoryScreen({ id }: { id: string | null }) {
   /** The answer lands on this page: fill from the story as it is now, glow, and say what was filled. */
   const applyVoice = (res: VoiceNoteFill, rec?: Recording) => {
     const cur = storyRef.current ?? s;
-    const { patch, filled, newKinds } = applyVoiceNote(cur, res, { statusByHand: statusByHand.current });
+    const { patch, filled, newKinds } = applyVoiceNote(cur, res, { statusByHand: statusByHand.current, accountAuto: accountAuto.current });
     const prev = prevOf(cur, patch);
     registerKinds(newKinds);
     update(patch);
@@ -652,6 +654,7 @@ function StoryScreen({ id }: { id: string | null }) {
 
   const pick = (k: keyof Story) => (v: string) => {
     if (k === "status") statusByHand.current = true; // a voice note never changes a status picked by hand
+    if (k === "account") accountAuto.current = false;
     update({ [k]: v } as Partial<Story>);
     menu.close();
   };
@@ -698,6 +701,36 @@ function StoryScreen({ id }: { id: string | null }) {
   const analysisChart = analysis ? storyFromEntry(analysis, CANVAS_EXTRAS[analysis.id]).charts.at(-1) ?? null : null;
 
   const exp = (k: string) => (menu.isOpen(k) ? "true" : "false");
+
+  // The story's account, at the top under its title (the owner, 2026-11-29; DESIGN.md › Account on the story):
+  // one quiet chip, "+ Add account" when none is picked, a menu with search and New account.
+  const acctChip = (
+    <span style={{ position: "relative", display: "inline-flex", alignSelf: "flex-start", marginLeft: "-8px" }}>
+      {acctNames.length ? (
+        <button type="button" className="kacct" aria-haspopup="listbox" aria-expanded={exp("acctTop")} aria-label={`Account: ${s.account || "not set"}`} onClick={() => menu.toggle("acctTop")}>
+          {s.account ? <DetailIcon name="account" /> : <Plus />}
+          <span>{s.account || "Add account"}</span>
+          {s.account ? <Chevron /> : null}
+        </button>
+      ) : (
+        <Link to="/accounts/new" className="kacct" aria-label="Account: not set">
+          <Plus />
+          <span>Add account</span>
+        </Link>
+      )}
+      {menu.isOpen("acctTop") ? (
+        <>
+          <Closer onClose={menu.close} />
+          <OptionList label="Account" opts={acctNames.map((label) => ({ label }))} value={s.account || null} onPick={pick("account")} search="Search accounts…" style={{ left: 0, width: "260px", transformOrigin: "top left" }}>
+            <Link to="/accounts/new" className="kit-opt" style={{ font: "inherit", fontSize: "14px", display: "flex", alignItems: "center", gap: "8px", background: "transparent", border: 0, borderRadius: "var(--r-md)", padding: "0 12px", minHeight: "32px", width: "100%", color: "var(--text-2)", textDecoration: "none", boxSizing: "border-box" }}>
+              <Plus />
+              New account
+            </Link>
+          </OptionList>
+        </>
+      ) : null}
+    </span>
+  );
 
   return (
     <Shell
@@ -778,8 +811,9 @@ function StoryScreen({ id }: { id: string | null }) {
                 {s.textbook ? <span className="kchip" style={{ color: "var(--text-1)", background: "var(--surface-pressed)", borderColor: "transparent" }}>Textbook example</span> : null}
               </h1>
               <p className="meta" style={{ margin: 0 }}>
-                {`${s.status} · ${s.account} · ${dtLabel}${s.closeTime ? ` to ${s.closeTime}` : ""} · ${s.session}`}
+                {`${s.status} · ${dtLabel}${s.closeTime ? ` to ${s.closeTime}` : ""} · ${s.session}`}
               </p>
+              {acctChip}
             </>
           ) : (
             <>
@@ -788,6 +822,7 @@ function StoryScreen({ id }: { id: string | null }) {
                 {/* The real journal has no voice notes yet (DESIGN.md › Real app, approved wording). */}
                 {REAL ? "Drop the charts and add a note if you like." : "Drop the charts and talk it through. Your note fills the tags."}
               </p>
+              {acctChip}
             </>
           )}
         </div>
@@ -1255,7 +1290,6 @@ function StoryScreen({ id }: { id: string | null }) {
               <PairFact value={s.pair} menu={menu} onPick={pick("pair")} />
               <Fact name="Direction" k="dir" icon={s.dir === "Long" ? "long" : s.dir === "Short" ? "short" : "nodir"} value={s.dir} menu={menu} opts={[{ label: "Long" }, { label: "Short" }]} onPick={pick("dir")} />
               <Fact name="Status" k="status" icon="status" value={s.status} menu={menu} opts={STATUS_OPTS} onPick={(v) => pick("status")(v as Status)} />
-              <Fact name="Account" k="acct" icon="account" value={s.account} menu={menu} opts={acctNames.map((label) => ({ label }))} onPick={pick("account")} search="Search accounts…" />
               <span style={{ position: "relative", display: "inline-flex" }}>
                 <button
                   type="button"

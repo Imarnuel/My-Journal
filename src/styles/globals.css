@@ -247,6 +247,10 @@ html.theme-fade, html.theme-fade *, html.theme-fade *::before, html.theme-fade *
 [aria-expanded="true"] > .kchev { transform: rotate(180deg); }
 
 /* Trade log rows (DESIGN.md): the pair and its result lead at 14px; every other line is 12px. */
+/* The story's account chip under its title (DESIGN.md › Account on the story): quiet, like a facts button. */
+.app .kacct { font: inherit; display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 8px; border: 0; border-radius: var(--r-md); corner-shape: squircle; background: transparent; color: var(--text-1); font-size: 14px; font-weight: 500; text-decoration: none; cursor: pointer; position: relative; z-index: 5; }
+.app .kacct > svg { color: var(--text-2); flex: none; }
+@media (hover: hover) and (pointer: fine) { .app .kacct:hover { background: var(--surface-hover); } }
 /* Trade log rows, your words first (DESIGN.md › Trade log rows): text, one chart, "+N charts", the actions. */
 .kjrow { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr) 128px 72px auto; align-items: center; gap: 24px; padding: 12px 24px; border-top: 1px solid var(--border-subtle); }
 .kjrow-text { min-width: 0; display: flex; flex-direction: column; gap: 4px; }

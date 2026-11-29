@@ -53,7 +53,27 @@ test("blank New chart story: asks for charts, nothing promised that the real app
   await expect(page.locator("#nB")).not.toHaveAttribute("placeholder", /.+/);
   const trade = page.getByRole("region", { name: "Trade" });
   await expect(trade.getByRole("button", { name: "Pair: not set" })).toContainText("Pair");
-  await expect(trade.getByRole("button", { name: "Account: not set" })).toContainText("Account");
+  // No account yet: the story's account chip under the title asks for one (DESIGN.md › Account on the story).
+  await expect(page.getByRole("link", { name: "Account: not set" })).toContainText("Add account");
+});
+
+test("a new story starts on the account of your last story (DESIGN.md › Account on the story)", async ({ page }) => {
+  await page.goto("/accounts");
+  await expect(page.locator("#main")).toBeVisible();
+  await page.evaluate(async () => {
+    const url = performance.getEntriesByType("resource").map((e) => e.name).filter((n) => n.includes("/src/data/store.ts")).pop() ?? "/src/data/store.ts";
+    const m = await import(/* @vite-ignore */ url);
+    const st = m.useStore.getState();
+    st.addAccount({ name: "Main account", type: "Live", source: "screenshots", practice: false, archived: false });
+    st.addAccount({ name: "Goat Funded 100k", type: "Prop firm", source: "screenshots", practice: false, archived: false });
+    const base = { also: null, status: "Taken", date: "2026-11-20", time: "10:00", session: "London", pair: "GBPUSD", dir: "Short", setup: "Unsorted", tags: [], mistakes: [], followed: null, charts: 0, chartKey: null, note: false, refl: null, plan: null, mt5: null, excluded: false, textbook: false, r: null };
+    st.addEntry({ ...base, id: "e1", account: "Main account" });
+    st.addEntry({ ...base, id: "e2", account: "Goat Funded 100k" });
+  });
+  await page.waitForTimeout(300);
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Trade log" }).click();
+  await page.getByRole("link", { name: "New chart story" }).first().click();
+  await expect(page.getByRole("button", { name: "Account: Goat Funded 100k" })).toBeVisible();
 });
 
 test("a dropped screenshot dates a new story by its file time; a date set by hand stays", async ({ page }) => {

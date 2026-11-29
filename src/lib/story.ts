@@ -306,7 +306,7 @@ export function nextId(entries: Pick<Entry, "id">[]): string {
  * What a voice note fills: both notes and every detail the user hasn't set. Never overwrites a value
  * that is already there (01-decisions.md, Purpose and Notes). Returns the change and the toast parts.
  */
-export function applyVoiceNote(s: Story, fill: VoiceNoteFill, opts: { statusByHand?: boolean } = {}): { patch: Partial<Story>; filled: string[]; newKinds: Record<string, TagKind> } {
+export function applyVoiceNote(s: Story, fill: VoiceNoteFill, opts: { statusByHand?: boolean; accountAuto?: boolean } = {}): { patch: Partial<Story>; filled: string[]; newKinds: Record<string, TagKind> } {
   const patch: Partial<Story> = { voice: true, voiceLen: fill.length, transcript: fill.transcript };
   const filled: string[] = [];
   const newKinds: Record<string, TagKind> = {};
@@ -347,7 +347,8 @@ export function applyVoiceNote(s: Story, fill: VoiceNoteFill, opts: { statusByHa
     patch.status = fill.status;
     filled.push("status");
   }
-  if (fill.account && !s.account) {
+  // The account: while none is picked, or it is only the one a new story started on (accountAuto).
+  if (fill.account && fill.account !== s.account && (!s.account || opts.accountAuto)) {
     patch.account = fill.account;
     filled.push("account");
   }

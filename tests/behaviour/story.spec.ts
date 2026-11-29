@@ -290,7 +290,8 @@ test("the facts line: each part is a menu; Status explains its options; the date
   await expect(page.getByRole("option", { name: /Not filled.*Order never triggered/ })).toBeVisible();
   await expect(page.getByRole("option", { name: /Analysis.*Charts before trading/ })).toBeVisible();
   await page.getByRole("option", { name: /Watched/ }).click();
-  await expect(page.locator("header .meta")).toContainText("Watched · Funded 100K");
+  await expect(page.locator("header .meta")).toContainText("Watched · ");
+  await expect(page.getByRole("button", { name: "Account: Funded 100K" })).toBeVisible(); // the account, under the title
   await page.getByRole("button", { name: "Pair: GBPUSD" }).click();
   await page.getByRole("option", { name: "EURUSD" }).first().click(); // under Your pairs, and again in Majors
   await expect(page.getByRole("heading", { level: 1 })).toContainText("EURUSD");
@@ -875,7 +876,7 @@ test("Save story adds the entry to the store and goes back to the Trade log", as
   await page.getByRole("button", { name: "Save story" }).click();
   await openSaved(page);
   await expect(page.getByRole("heading", { level: 1 })).toContainText("GBPUSD");
-  await expect(page.locator("header .meta")).toHaveText("Taken · Funded 100K · Mon 16 Nov, 09:45 · London");
+  await expect(page.locator("header .meta")).toHaveText("Taken · Mon 16 Nov, 09:45 · London");
   await expect(page.getByRole("link", { name: "Done" })).toBeVisible();
   await expect(page.getByText("From your 0:24 voice note")).toBeVisible();
   expect(await store<number>(page, `return s.getState().entries.length`)).toBe(n + 1);
@@ -908,7 +909,7 @@ test("every saved entry opens in the story; the analysis is linked by its own da
 
   await openStory(page, "e18");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("EURJPY");
-  await expect(page.locator("header .meta")).toHaveText("Taken · Challenge 50K · Fri 13 Nov, 10:05 · London");
+  await expect(page.locator("header .meta")).toHaveText("Taken · Fri 13 Nov, 10:05 · London");
   await expect(page.locator("header .num")).toHaveText("−1.0R");
   await expect(page.locator("#nR")).toHaveValue("Chased the London open after missing my entry. Moved the stop too.");
   await expect(page.getByRole("group", { name: "Mistakes" }).locator(".pill")).toHaveText(["Moved stop", "Chased entry"]);
