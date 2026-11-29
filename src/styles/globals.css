@@ -412,8 +412,8 @@ html[data-grabbing], html[data-grabbing] * { cursor: grabbing !important; }
 /* Pair picker (DESIGN.md › Pair picker): the search box shows focus with its border (the cursor always lives
    there); the plain input inside draws no ring of its own. */
 .app .kpairs-list[data-more] { mask-image: linear-gradient(to bottom, black calc(100% - 24px), transparent); }
-.app .kpairs-search:focus-within { border-color: var(--border-strong) !important; }
-.app .kpairs-search input:focus-visible { outline: none !important; box-shadow: none !important; }
+/* Search inside a menu: the cursor always sits there, so the row shows no ring of its own (MenuSearch.tsx). */
+.app .kmsearch input:focus-visible { outline: none !important; box-shadow: none !important; }
 
 /* Continuous corners (DESIGN.md › Corners): every corner on the radius scale is drawn with Apple's continuous
    curve where the browser supports it (corner-shape), at the same sizes; elsewhere it stays a round corner.

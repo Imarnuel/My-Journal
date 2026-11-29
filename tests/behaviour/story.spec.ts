@@ -241,9 +241,27 @@ test("keyboard: open Setup from the keyboard, arrows move, Enter chooses", async
   await page.goto("/new");
   await page.getByRole("button", { name: "Setup" }).focus();
   await page.keyboard.press("Enter");
+  // The menu opens with the cursor in its search (DESIGN.md › Menus with search); arrows move into the list.
+  await expect(page.getByRole("searchbox", { name: "Search setups" })).toBeFocused();
+  await page.keyboard.press("ArrowDown");
   await expect(page.getByRole("option", { name: "4H supply pullback" })).toBeFocused();
   await page.keyboard.press("ArrowDown");
   await expect(page.getByRole("option", { name: "London breakout" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: "Setup" })).toContainText("London breakout");
+});
+
+test("menus with search: typing narrows the list, Enter picks the first match, nothing matching says so", async ({ page }) => {
+  await page.goto("/new");
+  await page.getByRole("button", { name: "Setup" }).click();
+  await page.keyboard.type("asian");
+  await expect(page.getByRole("option")).toHaveText(["Asian range fade"]);
+  await page.keyboard.type("zzz");
+  await expect(page.getByText("No matches")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Setup" }).click();
+  await expect(page.getByRole("searchbox", { name: "Search setups" })).toHaveValue("");
+  await page.keyboard.type("lon");
   await page.keyboard.press("Enter");
   await expect(page.getByRole("button", { name: "Setup" })).toContainText("London breakout");
 });

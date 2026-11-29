@@ -1174,7 +1174,7 @@ function StoryScreen({ id }: { id: string | null }) {
                   {menu.isOpen("setup") ? (
                     <>
                       <Closer onClose={menu.close} />
-                      <OptionList label="Setup" opts={setupNames.map((label) => ({ label }))} value={s.setup} onPick={pick("setup")} style={UNDER_FIELD}>
+                      <OptionList label="Setup" opts={setupNames.map((label) => ({ label }))} value={s.setup} onPick={pick("setup")} search="Search setups…" style={UNDER_FIELD}>
                         <Link to="/playbook/new" className="kit-opt" style={{ font: "inherit", fontSize: "14px", textAlign: "left", display: "flex", justifyContent: "flex-start", alignItems: "center", gap: "8px", background: "transparent", border: 0, borderRadius: "var(--r-md)", padding: "0 12px", minHeight: "32px", cursor: "pointer", width: "100%", color: "var(--text-2)", textDecoration: "none", boxSizing: "border-box" }}>
                           <Plus />
                           New setup
@@ -1250,7 +1250,7 @@ function StoryScreen({ id }: { id: string | null }) {
               <PairFact value={s.pair} menu={menu} onPick={pick("pair")} />
               <Fact name="Direction" k="dir" icon={s.dir === "Long" ? "long" : s.dir === "Short" ? "short" : "nodir"} value={s.dir} menu={menu} opts={[{ label: "Long" }, { label: "Short" }]} onPick={pick("dir")} />
               <Fact name="Status" k="status" icon="status" value={s.status} menu={menu} opts={STATUS_OPTS} onPick={(v) => pick("status")(v as Status)} />
-              <Fact name="Account" k="acct" icon="account" value={s.account} menu={menu} opts={acctNames.map((label) => ({ label }))} onPick={pick("account")} />
+              <Fact name="Account" k="acct" icon="account" value={s.account} menu={menu} opts={acctNames.map((label) => ({ label }))} onPick={pick("account")} search="Search accounts…" />
               <span style={{ position: "relative", display: "inline-flex" }}>
                 <button
                   type="button"
@@ -1412,7 +1412,7 @@ function StoryScreen({ id }: { id: string | null }) {
 /** Note fields line up with the labels and the Talk it through card: no ghost-field pull, full width, 8px corners. */
 const NOTE_FIELD = { display: "block", margin: 0, width: "100%", boxSizing: "border-box", border: "1px solid var(--border)", background: "var(--surface-inset)", borderRadius: "var(--r-md)", cursor: "text", fontSize: "14px", lineHeight: "20px", padding: "8px 12px", resize: "none", color: "var(--text-1)" } as const;
 
-function Fact({ name, k, icon, value, menu, opts, onPick }: { name: string; k: string; icon: DetailIconName; value: string | null; menu: ReturnType<typeof useMenu<string>>; opts: { label: string; hint?: string }[]; onPick: (v: string) => void }) {
+function Fact({ name, k, icon, value, menu, opts, onPick, search }: { search?: string; name: string; k: string; icon: DetailIconName; value: string | null; menu: ReturnType<typeof useMenu<string>>; opts: { label: string; hint?: string }[]; onPick: (v: string) => void }) {
   const open = menu.isOpen(k);
   return (
     <span style={{ position: "relative", display: "inline-flex" }}>
@@ -1423,7 +1423,7 @@ function Fact({ name, k, icon, value, menu, opts, onPick }: { name: string; k: s
       {open ? (
         <>
           <Closer onClose={menu.close} />
-          <OptionList label={name} opts={opts} value={value} onPick={onPick} style={{ left: 0, width: "240px", transformOrigin: "top left" }} />
+          <OptionList label={name} opts={opts} value={value} onPick={onPick} search={search} style={{ left: 0, width: "240px", transformOrigin: "top left" }} />
         </>
       ) : null}
     </span>

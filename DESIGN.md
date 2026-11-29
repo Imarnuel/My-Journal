@@ -612,6 +612,22 @@ action. Same on New chart story and the chart story page. Source: `ChartStory.ts
   line. Typing a result keeps yours (prices then leave it alone); clearing it hands it back to the prices.
   Opening a story never changes a result; MT5 results only change when you edit a price.
 
+## Menus with search
+Why: the owner, 2026-11-29, showing Amie's event picker: "can we use this search inside dropdown style for our
+dropdowns. e.g filter dropdowns". Reference: [Amie](https://mobbin.com/screens/848097d4-634e-4c01-9912-9961fa84f560)
+(a plain search row at the top of the menu, the list under it). Source: `src/components/primitives/MenuSearch.tsx`.
+- **One search row for every searchable menu**: the search icon and a placeholder in `--text-3` at the top of the
+  menu, no box of its own, a hairline (`--border-subtle`) under it across the menu's width. The cursor is in it as
+  soon as the menu opens; typing narrows the list (case-insensitive, anywhere in the name); Enter picks the first
+  match; arrows move into the list; Escape closes. Nothing matches: "No matches" in `--text-3`.
+- **Which menus have it** (one rule): lists that grow with the journal (Trade log filters Pair, Setup, Tags and
+  Mistakes; the story's Setup, Account and Pair) and fixed lists of more than 8 options (`SEARCH_FROM`, e.g.
+  Settings' time zone). Short fixed lists (Date, Direction, Status, Sort, Headspace, Plan) don't: a search there
+  is only noise.
+- Placeholders: "Search pairs…", "Search setups…", "Search tags…", "Search mistakes…", "Search accounts…",
+  "Search…" on a long fixed list; the story's Pair keeps "Search or type a pair" (it can add a new one). The Pair
+  menu's boxed field is now this row too.
+
 ## Menus line up with the field you see
 Why: the owner, 2026-11-22: the Setup menu sat 12px in from its field ("our app needs to look clean"). The
 Details fields (`.ghost`) are drawn 12px wider on the left than their slot so their text lines up with the other

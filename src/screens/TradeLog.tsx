@@ -118,11 +118,11 @@ export function TradeLog() {
     menu.close();
   };
 
-  const FILTERS: { k: FilterKey; name: string; icon: ReactNode; width: number; all: string; values: string[] }[] = [
-    { k: "pair", name: "Pair", icon: <IcPair />, width: 220, all: "Any pair", values: valuesBy(entries, pairsOf) },
-    { k: "setup", name: "Setup", icon: <IcBook />, width: 260, all: "Any setup", values: valuesBy(entries, (e) => [setupOf(e)]) },
-    { k: "tag", name: "Tags", icon: <IcTag />, width: 260, all: "Any tag", values: valuesBy(entries, (e) => e.tags) },
-    { k: "mistake", name: "Mistakes", icon: <IcMistake />, width: 260, all: "Any mistake", values: valuesBy(entries, (e) => e.mistakes) },
+  const FILTERS: { k: FilterKey; name: string; icon: ReactNode; width: number; all: string; values: string[]; search?: string }[] = [
+    { k: "pair", name: "Pair", icon: <IcPair />, width: 220, all: "Any pair", values: valuesBy(entries, pairsOf), search: "Search pairs…" },
+    { k: "setup", name: "Setup", icon: <IcBook />, width: 260, all: "Any setup", values: valuesBy(entries, (e) => [setupOf(e)]), search: "Search setups…" },
+    { k: "tag", name: "Tags", icon: <IcTag />, width: 260, all: "Any tag", values: valuesBy(entries, (e) => e.tags), search: "Search tags…" },
+    { k: "mistake", name: "Mistakes", icon: <IcMistake />, width: 260, all: "Any mistake", values: valuesBy(entries, (e) => e.mistakes), search: "Search mistakes…" },
     { k: "dir", name: "Direction", icon: <IcDir />, width: 180, all: "Long and short", values: [...DIRS] },
     { k: "status", name: "Status", icon: <IcStatus />, width: 220, all: "Any status", values: STATUSES },
   ];
@@ -250,6 +250,7 @@ export function TradeLog() {
                     onClose={menu.close}
                     opts={mk(x.k, x.values, x.all)}
                     width={x.width}
+                    search={x.search}
                   />
                 );
               })}

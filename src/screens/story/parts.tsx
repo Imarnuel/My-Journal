@@ -1,7 +1,8 @@
 // Small pieces of the chart story markup (copied from src/screens/body/Story.body.tsx), shared by the
 // Details menus, the facts line and the action menus.
 import { AiMic } from "../../components/primitives/AiMic";
-import type { CSSProperties, ReactNode } from "react";
+import { useState, type CSSProperties, type ReactNode } from "react";
+import { matches, MenuSearch, NoMatches } from "../../components/primitives/MenuSearch";
 
 /** Transparent layer behind an open menu: a click anywhere outside closes it (menuKeys relies on it). */
 export function Closer({ onClose }: { onClose: () => void }) {
@@ -33,8 +34,16 @@ export function Check() {
 export type Opt = { label: string; hint?: string; lead?: string };
 
 /** A choice listbox: label, optional hint, a check on the selected row. */
-export function OptionList({ opts, value, onPick, style, label, children }: { opts: Opt[]; value: string | null; onPick: (v: string) => void; style: CSSProperties; label?: string; children?: ReactNode }) {
-  const rows = opts.map((o) => {
+export function OptionList({ opts, value, onPick, style, label, children, search }: { opts: Opt[]; value: string | null; onPick: (v: string) => void; style: CSSProperties; label?: string; children?: ReactNode; search?: string }) {
+  const [q, setQ] = useState("");
+  const shown = search ? opts.filter((o) => matches(o.label, q)) : opts;
+  const top = search ? (
+    <>
+      <MenuSearch value={q} onChange={setQ} placeholder={search} onEnter={() => shown[0] && onPick(shown[0].label)} />
+      {!shown.length ? <NoMatches /> : null}
+    </>
+  ) : null;
+  const rows = shown.map((o) => {
         const sel = o.label === value;
         return (
           <button key={o.label} type="button" role="option" aria-selected={sel ? "true" : "false"} onClick={() => onPick(o.label)} className="kit-opt" style={{ ...optStyle, ...(o.hint ? { padding: "8px 12px" } : {}), background: sel ? "var(--surface-pressed)" : "transparent" }}>
@@ -49,7 +58,7 @@ export function OptionList({ opts, value, onPick, style, label, children }: { op
           </button>
         );
       });
-  if (!children)
+  if (!children && !search)
     return (
       <div role="listbox" aria-label={label} className="kmenu" style={{ ...menuBox, ...style }}>
         {rows}
@@ -58,6 +67,7 @@ export function OptionList({ opts, value, onPick, style, label, children }: { op
   // An action row under the options (Setup's "New setup") sits outside the listbox.
   return (
     <div className="kmenu" style={{ ...menuBox, ...style }}>
+      {top}
       <div role="listbox" aria-label={label} style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
         {rows}
       </div>
