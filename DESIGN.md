@@ -644,9 +644,12 @@ and "we need to ensure it's not too much admin work". Approved wording: "How did
 `src/lib/story.ts`, the numbers line in `ChartStory.tsx`.
 - **A highlighted question under the numbers** while a taken trade has entry and stop but no result (the
   owner, 2026-11-29: the old 12px line "doesn't look like something I have to fill. I can easily save the trade
-  that way"; then "let's try highlighting 'How did it end' a bit more"): a soft inset panel (`--surface-inset`,
-  `--r-md`, subtle border, 12px padding) with "How did it end?" at 14px/500 and the answers as equal ghost
-  buttons, "Target +5.3R", "Stop −1.0R", "Breakeven 0.0R" (each R in its tone). One tap fills **Exit** with the
+  that way"; then "let's try highlighting 'How did it end' a bit more", and "a lil bit more emphasized"): a
+  panel in a soft attention tint (`--attention` at 7% on the card, a 22% border, `--r-card`, 16px padding) with
+  the `target` icon in a white tile in `--attention`, "How did it end?" at 14px/500, and the answers as ghost
+  buttons two to a row: "Target +5.3R", "Stop −1.0R", "Breakeven 0.0R" (each R in its tone) and **"Somewhere
+  else"** (the owner: "what if it doesn't end in the target R, breakeven, nor −1R?"), which opens the result box
+  to type any R (a partial, a manual close, a trailed stop); Exit still takes a price too. One tap fills **Exit** with the
   target, stop or entry price and the R follows from the prices, so Exit and result always agree. "Target" only
   with a target. The panel goes once there is a result; no toast (the numbers glow). Hidden while a number is
   being edited, and for any status but Taken.

@@ -1358,17 +1358,26 @@ function StoryScreen({ id }: { id: string | null }) {
             {outcomes.length && !editingNum ? (
               // Highlighted (the owner, 2026-11-29: it "doesn't look like something I have to fill. I can easily save the
               // trade that way"): a soft panel with the question at body size and the three answers as buttons.
-              <div role="group" aria-labelledby="hdie" style={{ display: "flex", flexDirection: "column", gap: "8px", marginTop: "4px", padding: "12px", borderRadius: "var(--r-md)", background: "var(--surface-inset)", border: "1px solid var(--border-subtle)" }}>
-                <span id="hdie" style={{ fontSize: "14px", lineHeight: "20px", fontWeight: 500, color: "var(--text-1)" }}>
-                  How did it end?
-                </span>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+              <div role="group" aria-labelledby="hdie" style={{ display: "flex", flexDirection: "column", gap: "12px", marginTop: "4px", padding: "16px", borderRadius: "var(--r-card)", background: "color-mix(in srgb, var(--attention) 7%, var(--surface-2))", border: "1px solid color-mix(in srgb, var(--attention) 22%, transparent)" }}>
+                <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
+                  <span className="knote-tile" aria-hidden="true" style={{ color: "var(--attention)", background: "var(--surface-1)", boxShadow: "0 0 0 1px color-mix(in srgb, var(--attention) 22%, transparent)" }}>
+                    <Icon name="target" size={16} />
+                  </span>
+                  <span id="hdie" style={{ fontSize: "14px", lineHeight: "20px", fontWeight: 500, color: "var(--text-1)" }}>
+                    How did it end?
+                  </span>
+                </div>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: "8px" }}>
                   {outcomes.map((o) => (
-                    <button key={o.key} type="button" className="btn btn-g" onClick={() => endAs(o.key)} style={{ flex: "1 1 0", justifyContent: "center", gap: "4px", whiteSpace: "nowrap" }}>
+                    <button key={o.key} type="button" className="btn btn-g" onClick={() => endAs(o.key)} style={{ justifyContent: "center", gap: "4px", whiteSpace: "nowrap" }}>
                       {OUTCOME_LABEL[o.key]}
                       <span className="num" style={{ color: tone(o.r) }}>{fr(o.r)}</span>
                     </button>
                   ))}
+                  {/* Any other ending (a partial, a manual close, a trailed stop): type the R in the result box. */}
+                  <button type="button" className="btn btn-g" onClick={() => editNum("result")} style={{ justifyContent: "center", whiteSpace: "nowrap" }}>
+                    Somewhere else
+                  </button>
                 </div>
               </div>
             ) : null}

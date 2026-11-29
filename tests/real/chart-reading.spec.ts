@@ -320,10 +320,24 @@ test("how did it end: one tap fills Exit and the R; the line goes once there's a
   await addChart(page);
   const ended = page.getByRole("group", { name: "How did it end?" });
   await expect(ended).toBeVisible({ timeout: 10_000 });
-  await expect(ended.getByRole("button")).toHaveText(["Target+2.1R", "Stop−1.0R", "Breakeven0.0R"]);
+  await expect(ended.getByRole("button")).toHaveText(["Target+2.1R", "Stop−1.0R", "Breakeven0.0R", "Somewhere else"]);
   await ended.getByRole("button", { name: /^Target/ }).click();
   await expect(trade(page).getByRole("button", { name: "Result +2.1R" })).toBeVisible();
   await expect(trade(page)).toContainText("Exit 1.26480");
+  await expect(ended).toHaveCount(0);
+});
+
+test("how did it end, somewhere else: opens the result box for any other R (the owner, 2026-11-29)", async ({ page }) => {
+  await server(page, read);
+  await page.goto("/new");
+  await addChart(page);
+  const ended = page.getByRole("group", { name: "How did it end?" });
+  await expect(ended).toBeVisible({ timeout: 10_000 });
+  await ended.getByRole("button", { name: "Somewhere else" }).click();
+  await expect(trade(page).getByLabel("Result")).toBeFocused();
+  await page.keyboard.type("1.4");
+  await page.keyboard.press("Enter");
+  await expect(trade(page).getByRole("button", { name: "Result +1.4R" })).toBeVisible();
   await expect(ended).toHaveCount(0);
 });
 
