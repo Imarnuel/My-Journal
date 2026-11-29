@@ -200,15 +200,17 @@ function useOpenOnClick(to: string) {
 const asksCharts = (e: Entry, t: Thumbs) => t.n === 0 && !e.shortTrade;
 
 export function ListRow({ e, a, fresh, acct = true }: { e: Entry; a: RowActions; fresh?: boolean; acct?: boolean }) {
-  // Your words first (the owner, 2026-11-29, after journaling apps on Mobbin): the pair line, one line of what you
-  // wrote, one quiet line of details, your tags as transparent pills, and one chart. The usual is left unsaid: no
+  // Calm rows (the owner, 2026-11-29, after journaling apps on Mobbin): the pair line, one quiet line of details,
+  // your tags, and one chart. The usual is left unsaid: no
   // "Taken", "Followed" or "Unsorted"; the account only when there's more than one. DESIGN.md › Trade log rows.
   const f = rowFacts(e);
   const t = thumbs(e);
   const open = useOpenOnClick(story(e));
   const analysis = e.status === "Analysis";
   const setup = !analysis && e.setup && e.setup !== "Unsorted" ? e.setup : "";
-  const words = (e.refl || e.before || (analysis ? e.plan : "") || "").trim();
+  // Your notes stay on the story (the owner, 2026-11-29: "remove" the line of your words). An analysis keeps its
+  // plan, as it always had: it's the analysis itself.
+  const words = analysis ? (e.plan ?? "").trim() : "";
   const meta = [
     f.when,
     e.status !== "Taken" ? f.statusLabel : "",

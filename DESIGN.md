@@ -612,7 +612,7 @@ action. Same on New chart story and the chart story page. Source: `ChartStory.ts
   line. Typing a result keeps yours (prices then leave it alone); clearing it hands it back to the prices.
   Opening a story never changes a result; MT5 results only change when you edit a price.
 
-## Trade log rows: your words first
+## Trade log rows: calm rows
 Why: the owner, 2026-11-29: "let's get rid of redundant info in each log, it looks choked", then, after Mobbin
 research into journaling apps, "build it". References:
 [How We Feel](https://mobbin.com/screens/6fc44b06-c820-4a59-b8ff-78e6bbf73032) (three short lines and one picture),
@@ -620,14 +620,16 @@ research into journaling apps, "build it". References:
 [Otter](https://mobbin.com/screens/8332cb63-54d5-4dab-b065-ef8c34553933) (the person's words are the row),
 [Stoic](https://mobbin.com/screens/230d0508-5fc0-4d4f-a04c-e678cbfba791) (tags as chips). Source: `ListRow` in
 `src/screens/tradelog/Rows.tsx`, `.kjrow` in `globals.css`.
-- **A row, top to bottom**: the pair, direction chip and result; **your words**, one line at 14px in `--text-2`
-  (the Reflection, else Before / during; an analysis shows its plan); **one quiet line** at 12px in `--text-3`:
+- **A row, top to bottom**: the pair, direction chip and result; (an analysis: its plan, one line at 14px in
+  `--text-2`); **one quiet line** at 12px in `--text-3`:
   date, then anything unusual, then the setup; **your tags** as one line,
   the tag icon and the names at 12px in `--text-2`, only when there are tags. (Tags were transparent pills for a
   day; the owner had them reverted, 2026-11-29: they read like the Long / Short chip beside the pair.)
 - **The usual is left unsaid**: no "Taken" (Running, Watched, Not filled, Before trading show), no "Unsorted"; the
   account only when the journal has more than one (archived aside) or the trade was on two.
-- **Your words carry the lesson**, so the plan ("Not followed") and the mistakes leave the row (the owner,
+- **Your notes stay on the story**: the line of your words (Reflection, else Before / during) was in the row for a
+  day, then removed (the owner, 2026-11-29: "why am I still seeing the reflection in the trade log list", "remove").
+- **The plan and the mistakes leave the row** too (the owner,
   2026-11-29, on a row reading "I was greedy and held too long…" then "Not followed · Late exit": "see what we still
   have here. the mistake, the plan"). Both stay on the story, and the Mistakes filter still finds them.
 - **One chart**, 128px wide, the latest one, with "+N charts" beside it. A trade without charts shows a chart-sized
