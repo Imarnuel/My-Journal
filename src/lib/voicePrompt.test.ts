@@ -43,7 +43,7 @@ describe("what Gemini is asked", () => {
     expect(sc.properties.transcript.description).toMatch(/stutters/);
     expect(sc.properties.transcript.description).toMatch(/never summarise, shorten, reword or add/);
     expect(sc.properties.reflection.description).toMatch(/Stay close to their words/);
-    expect(sc.properties.reflection.description).toMatch(/first the main point/);
+    expect(sc.properties.reflection.description).toMatch(/40 words at most/);
     expect(sc.properties.reflection.description).toMatch(/Not a rule or an instruction/);
     expect(voicePrompt(ctx)).toMatch(/never as a list of rules/);
   });

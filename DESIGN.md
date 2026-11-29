@@ -784,13 +784,12 @@ Databricks (filled values marked as new), Lyssna and Lightfield (the error in pl
 - **Reflection reads as a reflection** (the owner, 2026-11-29: "the reflection part doesn't read like reflection",
   on "Wait for price to reach the FVG for the entry before holding long-term, and take profits at the immediate
   low…", which read as rules; then "it should stay close to my words, but refined and structured. since my
-  original can still be viewed"). It is the trader's own reflection, refined and put in order: the main point in
-  one short sentence, then what happened and why, then what they'd keep or do differently. First person, past
-  tense, 2 to 4 short sentences, close to their own words and phrases (grammar tidied, repetition cut), never a list
-  of rules or new wording. For that note: "I held the trade too long. I was supposed to take my profits at the
-  intermediate low, but I was greedy and wanted to target the lows. Since it was a day trade, I should have at
-  least put my stop to breakeven. Holding that long would only have been valid if I'd waited for price to reach
-  the FVG before taking the entry." Before / during stays short shorthand. Notes already filled keep their text;
+  original can still be viewed"). It is the trader's own reflection, refined, concise and in order: the main point and why, then what they'd
+  keep or do differently (the owner, 2026-11-29: "don't you think it's not concise?"). First person, past tense,
+  2 or 3 short sentences, about 40 words at most, close to their own words (grammar tidied, detail that doesn't
+  change the lesson dropped), never a list of rules or new wording. For that note: "I was greedy and held too
+  long. On a day trade I should have taken profits at the intermediate low, or at least put my stop to
+  breakeven. Holding longer needed an entry from the FVG." Before / during stays short shorthand. Notes already filled keep their text;
   Re-record writes them the new way.
 
 ## Pair picker (search or type, nothing limited)
