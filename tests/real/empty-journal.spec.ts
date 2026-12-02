@@ -114,6 +114,37 @@ test("Accounts with none: No accounts yet, without repeating the practice line",
   await expect(page.getByText(/Practice accounts never mix/)).toHaveCount(0);
 });
 
+test("adding an account from a new story keeps your progress and brings you back with it picked (the owner, 2026-12-02)", async ({ page }) => {
+  await page.goto("/new");
+  await page.locator("#nB").fill("Short from the 4H supply after the London open.");
+  await page.getByRole("link", { name: "Account: not set" }).click();
+  await expect(page).toHaveURL(/\/accounts\/new\?back=%2Fnew$/);
+  await page.getByLabel("Name").fill("Goat Funded 100k");
+  await page.getByLabel("Login").fill("12345678");
+  await page.getByLabel("Server").fill("Goat-Server");
+  await page.getByRole("link", { name: "Add account" }).click();
+  await expect(page).toHaveURL(/\/new$/);
+  await expect(page.locator("#nB")).toHaveValue("Short from the 4H supply after the London open.");
+  await expect(page.getByRole("button", { name: "Account: Goat Funded 100k" })).toBeVisible();
+  // Cancel lets the draft go: New chart story starts fresh again.
+  await page.getByRole("link", { name: "Cancel" }).click();
+  await page.goto("/new");
+  await expect(page.locator("#nB")).toHaveValue("");
+});
+
+test("leaving a new story and coming back resumes it; Save lets it go", async ({ page }) => {
+  await page.goto("/new");
+  await page.locator("#nB").fill("Waited for the retest.");
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Dashboard" }).click();
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Trade log" }).click();
+  await page.getByRole("link", { name: "New chart story" }).first().click();
+  await expect(page.locator("#nB")).toHaveValue("Waited for the retest.");
+  await page.getByRole("button", { name: "Save story" }).click();
+  await expect(page).toHaveURL(/\/log$/);
+  await page.getByRole("link", { name: "New chart story" }).first().click();
+  await expect(page.locator("#nB")).toHaveValue("");
+});
+
 test("MT5 waits for sync: no password asked, login and server kept, row says waiting", async ({ page }) => {
   await page.goto("/accounts/new");
   await page.getByLabel("Name").fill("Funded 100K");

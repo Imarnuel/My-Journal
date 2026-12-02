@@ -9,6 +9,7 @@ import { Shell } from "../app/Shell";
 import { slug } from "../app/routes";
 import { useStore, type Rules } from "../data/store";
 import { GROUP_NOTE, GROUPS, nameFree, saveSetup, SUGGESTION, useSuggestion, type Group } from "../data/playbook";
+import { backFrom, pickForDraft } from "./story/newDraft";
 import { moveItem } from "../lib/playbook";
 import { shortDate } from "../lib/format";
 import { toast } from "../components/primitives/toast";
@@ -42,7 +43,9 @@ export function SetupEditor() {
   if (param && !editing) return <Navigate to="/playbook" replace />;
   const original = editing?.name ?? null;
   const stories = fromSuggestion ? sug.stories : [];
-  const back = editing ? `/playbook/${slug(editing.name)}` : "/playbook";
+  // Opened from a story's Setup menu ("New setup"): back to the story with the new setup picked.
+  const storyBack = backFrom(q);
+  const back = storyBack ?? (editing ? `/playbook/${slug(editing.name)}` : "/playbook");
 
   const focusRow = (id: number) => requestAnimationFrame(() => document.querySelector<HTMLInputElement>(`[data-rule="${id}"]`)?.focus());
   const setRow = (g: Group, id: number, t: string) => setRules((d) => ({ ...d, [g]: d[g].map((r) => (r.id === id ? { ...r, t } : r)) }));
@@ -103,7 +106,9 @@ export function SetupEditor() {
       return;
     }
     saveSetup({ original, name, rules: toRules(rules), stories: stories.map((s) => s.e.id).filter((id) => !leftOut.includes(id)) });
-    nav(`/playbook/${slug(name.trim())}`);
+    if (storyBack === "/new") pickForDraft("setup", name.trim());
+    else if (storyBack?.startsWith("/story/")) useStore.getState().updateEntry(storyBack.slice(7), { setup: name.trim() });
+    nav(storyBack ?? `/playbook/${slug(name.trim())}`);
   };
 
   return (

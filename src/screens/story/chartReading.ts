@@ -3,6 +3,7 @@
 // removed before it is read fills nothing, nothing is read once every fact is set, an offline chart is read once
 // the device is back online, and a busy service is quietly asked again a little later. Charts are read one at a
 // time, in the order they were added.
+import { patchKeptDraft } from "./newDraft";
 import { create } from "zustand";
 import { chartKey, useStore } from "../../data/store";
 import { idbStorage } from "../../data/persist";
@@ -183,10 +184,26 @@ function waitForOnline(job: Job) {
     );
 }
 
+/** A new story you stepped away from (story/newDraft.ts): its kept draft is filled, same rules, quietly. */
+function fillKeptDraft(key: Target, read: ChartRead) {
+  patchKeptDraft(key, (d) => {
+    const fill = chartFill(d.story, read, yourPairs(useStore.getState().entries));
+    if (!fill) return {};
+    const at = dateFromRead(key, read.takenAt);
+    const when = at ? (() => {
+      const dt = new Date(at);
+      const time = localTime(dt);
+      return { date: localDate(dt), time, session: sessionOf(time, (useStore.getState().settings.sessions as [string, string, string][] | undefined) ?? DEFAULT_SESSIONS) };
+    })() : {};
+    return { story: { ...d.story, ...(fill.pair ? { pair: fill.pair } : {}), ...(fill.dir ? { dir: fill.dir } : {}), ...(fill.prices ? { numbers: { ...d.story.numbers, ...fill.prices } } : {}), ...when } };
+  });
+}
+
 /** A reading for a saved story that isn't open: same rules, filled quietly (no toast away from the story). */
 function fillSavedEntry(id: Target, read: ChartRead) {
+  if (id.startsWith("draft:")) return fillKeptDraft(id, read);
   const found = entryOf(id);
-  if (!found) return; // a new story left without saving: its readings go with it
+  if (!found) return;
   const fill = chartFill(found.story, read, yourPairs(useStore.getState().entries));
   if (!fill) return;
   const at = dateFromRead(id, read.takenAt);

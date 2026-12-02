@@ -639,6 +639,19 @@ research into journaling apps, "build it". References:
 - **Grid cards** stay chart-first: no notes on the card (the owner, 2026-11-29: "why did you include the notes inside
   the trade log card list … remove it"), and no "Unsorted".
 
+## New story: your progress is kept
+Why: the owner, 2026-12-02: going from a new story to add a trading account "cleared the progress of what I was
+doing. Instead of returning me back to the trade log I was working on, we need to fix this." Source:
+`src/screens/story/newDraft.ts`, `ChartStory.tsx`, `AddAccount.tsx`, `SetupEditor.tsx`.
+- **A new story's draft is kept while you step away** (Add account, New setup, the sidebar, the breadcrumb):
+  charts, notes, details and the note's recording. Coming back to New chart story resumes it. It goes on Save story
+  or Cancel. Kept for the session (a reload starts fresh).
+- **Readings carry on**: charts or a voice note still being read while you're away fill the kept draft, with the
+  page's rules (nothing you set by hand is changed).
+- **Add account and New setup bring you back** when opened from a story (`?back=`): the breadcrumb starts with the
+  story ("New chart story › Add an account"), and saving returns to the story with the new account or setup
+  picked. From a saved story, it is set on that story. Opened anywhere else, they behave as before.
+
 ## Account on the story
 Why: the owner, 2026-11-29: fields that can't be read from the charts, like "trading account", "shouldn't be easy to
 miss"; asked to learn from journaling apps and the value prop, then "build it". References: [Evernote](https://mobbin.com/screens/3cb92c7a-178d-4d01-968f-a08be64fcc45)

@@ -3,7 +3,8 @@
 import { PageBar } from "../components/primitives/Breadcrumbs";
 import { Icon } from "../components/primitives/Icon";
 import { useEffect, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { backFrom, pickForDraft } from "./story/newDraft";
 import { Shell } from "../app/Shell";
 import { useStore } from "../data/store";
 import { AccountFields, fieldStyle, labelStyle, type AccountDraft } from "./accounts/AccountFields";
@@ -15,6 +16,11 @@ import "./accounts/accounts.css";
 
 export function AddAccount() {
   const nav = useNavigate();
+  // Opened from a story ("+ Add account", "New account"): go back to it with the new account picked.
+  const [q] = useSearchParams();
+  const back = backFrom(q);
+  const updateEntry = useStore((s) => s.updateEntry);
+  const backPair = useStore((s) => (back?.startsWith("/story/") ? s.entries.find((e) => e.id === back.slice(7))?.pair : undefined));
   const accounts = useStore((s) => s.accounts);
   const today = useStore((s) => s.today);
   const addAccount = useStore((s) => s.addAccount);
@@ -75,11 +81,13 @@ export function AddAccount() {
     addAccount({ name, type: d.type.trim() || "Live", practice: d.practice, archived: false, source: synced ? (REAL ? "mt5-waiting" : "mt5") : "screenshots" });
     setMeta(name, { added: today, ...(synced ? { login: login.trim(), server: server.trim() } : {}) });
     e.preventDefault();
-    nav("/accounts");
+    if (back === "/new") pickForDraft("account", name);
+    else if (back?.startsWith("/story/")) updateEntry(back.slice(7), { account: name });
+    nav(back ?? "/accounts");
   };
 
   return (
-    <Shell active="accounts" bar={<PageBar items={[{ label: "Accounts", to: "/accounts", icon: <Icon name="acct" size={16} /> }, { label: "Add an account", icon: <Icon name="plus" size={16} /> }]} width={620} />}>
+    <Shell active="accounts" bar={<PageBar items={[back ? { label: back === "/new" ? "New chart story" : backPair || "Chart story", to: back, icon: <Icon name={back === "/new" ? "plus" : "fact-pair"} size={16} /> } : { label: "Accounts", to: "/accounts", icon: <Icon name="acct" size={16} /> }, { label: "Add an account", icon: <Icon name="plus" size={16} /> }]} width={620} />}>
       <div style={{ maxWidth: "620px", width: "100%", margin: "0 auto", display: "flex", flexDirection: "column", gap: "32px" }}>
         <header style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "flex-end", gap: "16px 24px" }}>
           <div style={{ display: "flex", flexDirection: "column", gap: "8px", minWidth: 0 }}>
@@ -157,7 +165,7 @@ export function AddAccount() {
           )}
         </section>
 
-        <Link to="/accounts" onClick={add} className="btn btn-p" style={{ width: "100%" }}>
+        <Link to={back ?? "/accounts"} onClick={add} className="btn btn-p" style={{ width: "100%" }}>
           Add account
         </Link>
       </div>

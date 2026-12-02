@@ -267,6 +267,19 @@ test("keyboard: open Setup from the keyboard, arrows move, Enter chooses", async
   await expect(page.getByRole("button", { name: "Setup" })).toContainText("London breakout");
 });
 
+test("New setup from a new story keeps your progress and brings you back with it picked (the owner, 2026-12-02)", async ({ page }) => {
+  await page.goto("/new");
+  await page.locator("#nB").fill("Took the retest of the London high.");
+  await page.getByRole("button", { name: "Setup" }).click();
+  await page.getByRole("link", { name: "New setup" }).click();
+  await expect(page).toHaveURL(/\/playbook\/new\?back=%2Fnew$/);
+  await page.getByLabel("Name", { exact: true }).fill("London high retest");
+  await page.getByRole("button", { name: "Save setup" }).click();
+  await expect(page).toHaveURL(/\/new$/);
+  await expect(page.locator("#nB")).toHaveValue("Took the retest of the London high.");
+  await expect(page.getByRole("button", { name: /^Setup: London high retest/ })).toBeVisible();
+});
+
 test("menus with search: typing narrows the list, Enter picks the first match, nothing matching says so", async ({ page }) => {
   await page.goto("/new");
   await page.getByRole("button", { name: "Setup" }).click();

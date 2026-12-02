@@ -52,6 +52,7 @@ import type { ChartRead } from "../lib/chartRead";
 import { useMenu, useToastAction } from "./useKit";
 import { StorySprite } from "./story/StorySprite";
 import { CANVAS_EXTRAS, captionOf, newStoryStart } from "./story/canvas";
+import { clearDraft, keepDraft, keptDraft } from "./story/newDraft";
 import { PairList } from "./story/PairMenu";
 import { yourPairs } from "../lib/instruments";
 import { chartFill } from "../lib/chartFill";
@@ -100,8 +101,10 @@ function StoryScreen({ id }: { id: string | null }) {
   const setExtras = useStoryExtras((s) => s.set);
 
   const entry = saved ? entries.find((e) => e.id === id) ?? null : null;
-  const [draft, setDraft] = useState<Story>(newStoryStart);
-  const [pendingKinds, setPendingKinds] = useState<Record<string, TagKind>>({});
+  // A new story resumes the draft kept when you stepped away (story/newDraft.ts), else starts fresh.
+  const kept0 = useRef(saved ? null : keptDraft());
+  const [draft, setDraft] = useState<Story>(() => kept0.current?.story ?? newStoryStart());
+  const [pendingKinds, setPendingKinds] = useState<Record<string, TagKind>>(() => kept0.current?.kinds ?? {});
   const story: Story | null = useMemo(
     () => (saved ? (entry ? storyFromEntry(entry, CANVAS_EXTRAS[entry.id], extrasById[entry.id]) : null) : draft),
     [saved, entry, extrasById, draft],
@@ -109,9 +112,9 @@ function StoryScreen({ id }: { id: string | null }) {
   // The story as of the latest render, for answers that arrive later (a voice note read by Gemini).
   const VOICE = useVoice();
   const storyRef = useRef<Story | null>(story);
-  const statusByHand = useRef(false);
+  const statusByHand = useRef(kept0.current?.statusByHand ?? false);
   // A new story starts on your last story's account; until you pick one, a voice note naming another replaces it.
-  const accountAuto = useRef(!entry);
+  const accountAuto = useRef(kept0.current ? kept0.current.accountAuto : !entry);
   storyRef.current = story;
 
   // UI state
@@ -122,7 +125,7 @@ function StoryScreen({ id }: { id: string | null }) {
   const [pSec, setPSec] = useState(0);
   const [said, setSaid] = useState(false);
 
-  const dateByHand = useRef(false);
+  const dateByHand = useRef(kept0.current?.dateByHand ?? false);
   // Which number is being edited in place (DESIGN.md, Editing numbers), and what it was, for Escape.
   const [editingNum, setEditingNum] = useState<NumKey | null>(null);
   const editingRef = useRef<NumKey | null>(null);
@@ -134,7 +137,7 @@ function StoryScreen({ id }: { id: string | null }) {
   // Real journal: the microphone recorder, the last recording (kept for Try again), Gemini reading it,
   // and the story's own recording for playback (DESIGN.md › Real app).
   const recorder = useRef<Recorder | null>(null);
-  const pendingAudio = useRef<Blob | null>(null);
+  const pendingAudio = useRef<Blob | null>(kept0.current?.audio ?? null);
   const saving = useRef(false); // Save story runs once per press
   // What was just filled (a brief glow) and the tags that just arrived (a short wave). DESIGN.md › Voice note
   // feedback. What the reading card says comes from the reading service (story/voiceReading.ts).
@@ -148,7 +151,13 @@ function StoryScreen({ id }: { id: string | null }) {
   useEffect(() => setNotesLive(true), []);
   // The chart open full screen, if any (story/ChartViewer.tsx).
   const [viewing, setViewing] = useState<number | null>(null);
-  const draftKey = useRef(`draft:${Math.random().toString(36).slice(2)}`);
+  const draftKey = useRef(kept0.current?.key ?? `draft:${Math.random().toString(36).slice(2)}`);
+  // Keep the new story's progress for when you step away and come back (Add account, New setup, the sidebar).
+  const kept = useRef(true);
+  useEffect(() => {
+    if (saved || !kept.current) return;
+    keepDraft({ key: draftKey.current, story: draft, kinds: pendingKinds, dateByHand: dateByHand.current, statusByHand: statusByHand.current, accountAuto: accountAuto.current, audio: pendingAudio.current });
+  });
   const readTarget = saved ? (id ?? "") : draftKey.current;
   const chartsReading = useChartReading((st) => st.pending[readTarget] ?? 0);
   const chartsFailed = useChartReading((st) => st.failed[readTarget] ?? 0);
@@ -686,6 +695,8 @@ function StoryScreen({ id }: { id: string | null }) {
     const fresh = Object.entries(pendingKinds).filter(([t]) => !useStore.getState().tags.some((x) => x.t === t));
     if (fresh.length) setTags([...useStore.getState().tags, ...fresh.map(([t, k]) => ({ t, n: 1, k }))]);
     addEntry(entryFromStory(nid, s));
+    kept.current = false;
+    clearDraft(draftKey.current); // saved: nothing left to resume
     retargetReads(draftKey.current, nid); // charts still being read fill the saved story
     retargetVoice(draftKey.current, nid); // and so does a voice note still being read
     if (s.voiceLen) setExtras(nid, { voiceLen: s.voiceLen });
@@ -701,6 +712,8 @@ function StoryScreen({ id }: { id: string | null }) {
   const analysisChart = analysis ? storyFromEntry(analysis, CANVAS_EXTRAS[analysis.id]).charts.at(-1) ?? null : null;
 
   const exp = (k: string) => (menu.isOpen(k) ? "true" : "false");
+  // Where Add account and New setup bring you back to, with what you made picked (DESIGN.md › New story).
+  const here = saved ? `/story/${id}` : "/new";
 
   // The story's account, at the top under its title (the owner, 2026-11-29; DESIGN.md › Account on the story):
   // one quiet chip, "+ Add account" when none is picked, a menu with search and New account.
@@ -713,7 +726,7 @@ function StoryScreen({ id }: { id: string | null }) {
           {s.account ? <Chevron /> : null}
         </button>
       ) : (
-        <Link to="/accounts/new" className="kacct" aria-label="Account: not set">
+        <Link to={`/accounts/new?back=${encodeURIComponent(here)}`} className="kacct" aria-label="Account: not set">
           <Plus />
           <span>Add account</span>
         </Link>
@@ -722,7 +735,7 @@ function StoryScreen({ id }: { id: string | null }) {
         <>
           <Closer onClose={menu.close} />
           <OptionList label="Account" opts={acctNames.map((label) => ({ label }))} value={s.account || null} onPick={pick("account")} search="Search accounts…" style={{ left: 0, width: "260px", transformOrigin: "top left" }}>
-            <Link to="/accounts/new" className="kit-opt" style={{ font: "inherit", fontSize: "14px", display: "flex", alignItems: "center", gap: "8px", background: "transparent", border: 0, borderRadius: "var(--r-md)", padding: "0 12px", minHeight: "32px", width: "100%", color: "var(--text-2)", textDecoration: "none", boxSizing: "border-box" }}>
+            <Link to={`/accounts/new?back=${encodeURIComponent(here)}`} className="kit-opt" style={{ font: "inherit", fontSize: "14px", display: "flex", alignItems: "center", gap: "8px", background: "transparent", border: 0, borderRadius: "var(--r-md)", padding: "0 12px", minHeight: "32px", width: "100%", color: "var(--text-2)", textDecoration: "none", boxSizing: "border-box" }}>
               <Plus />
               New account
             </Link>
@@ -1215,7 +1228,7 @@ function StoryScreen({ id }: { id: string | null }) {
                     <>
                       <Closer onClose={menu.close} />
                       <OptionList label="Setup" opts={setupNames.map((label) => ({ label }))} value={s.setup} onPick={pick("setup")} search="Search setups…" style={UNDER_FIELD}>
-                        <Link to="/playbook/new" className="kit-opt" style={{ font: "inherit", fontSize: "14px", textAlign: "left", display: "flex", justifyContent: "flex-start", alignItems: "center", gap: "8px", background: "transparent", border: 0, borderRadius: "var(--r-md)", padding: "0 12px", minHeight: "32px", cursor: "pointer", width: "100%", color: "var(--text-2)", textDecoration: "none", boxSizing: "border-box" }}>
+                        <Link to={`/playbook/new?back=${encodeURIComponent(here)}`} className="kit-opt" style={{ font: "inherit", fontSize: "14px", textAlign: "left", display: "flex", justifyContent: "flex-start", alignItems: "center", gap: "8px", background: "transparent", border: 0, borderRadius: "var(--r-md)", padding: "0 12px", minHeight: "32px", cursor: "pointer", width: "100%", color: "var(--text-2)", textDecoration: "none", boxSizing: "border-box" }}>
                           <Plus />
                           New setup
                         </Link>
@@ -1433,7 +1446,7 @@ function StoryScreen({ id }: { id: string | null }) {
             </div>
           ) : (
             <div style={{ padding: "16px 24px", borderTop: "1px solid var(--border-subtle)", display: "flex", alignItems: "center", gap: "8px" }}>
-              <Link to="/log" className="btn btn-q">
+              <Link to="/log" className="btn btn-q" onClick={() => ((kept.current = false), clearDraft(draftKey.current))}>
                 Cancel
               </Link>
               <button type="button" className="btn btn-p" onClick={saveStory} style={{ flex: 1, justifyContent: "center" }}>

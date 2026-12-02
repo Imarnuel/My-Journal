@@ -3,6 +3,7 @@
 // story page shows the reading card and takes the answer itself (glow, toast); a saved story that isn't open is
 // filled quietly; a new story left without saving lets its reading go. What the card says, and when, lives here
 // too, so a page opened mid-reading picks up where the reading is. DESIGN.md › Voice note feedback.
+import { patchKeptDraft } from "./newDraft";
 import { create } from "zustand";
 import { useStore } from "../../data/store";
 import { SETTINGS_DEFAULTS, setReadingPaused } from "../../data/settings";
@@ -112,8 +113,16 @@ async function run(job: Job) {
 /** A saved story that isn't open: the same rules as on the page, filled quietly (no toast away from the story). */
 function fillSavedEntry(id: Target, fill: VoiceNoteFill, rec?: Recording) {
   const st = useStore.getState();
+  if (id.startsWith("draft:")) {
+    // A new story you stepped away from (story/newDraft.ts): its kept draft takes the note, same rules.
+    patchKeptDraft(id, (d) => {
+      const { patch, newKinds } = applyVoiceNote(d.story, fill, { statusByHand: d.statusByHand, accountAuto: d.accountAuto });
+      return { story: { ...d.story, ...patch }, kinds: { ...d.kinds, ...newKinds }, audio: rec?.blob ?? d.audio };
+    });
+    return;
+  }
   const e = st.entries.find((x) => x.id === id);
-  if (!e) return; // a new story left without saving: its note goes with it
+  if (!e) return;
   const story = storyFromEntry(e, CANVAS_EXTRAS[e.id], useStoryExtras.getState().byId[e.id]);
   const { patch, newKinds } = applyVoiceNote(story, fill);
   const fresh = Object.entries(newKinds).filter(([t]) => !st.tags.some((x) => x.t.toLowerCase() === t.toLowerCase()));
