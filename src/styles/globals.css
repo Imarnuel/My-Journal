@@ -470,7 +470,10 @@ html[data-grabbing], html[data-grabbing] * { cursor: grabbing !important; }
 /* The tag input after the chips needs 90px to type in, but only while it's in use: at rest it fits beside the last
    chip, so a full Tags row doesn't end in an empty line (first ui-polish audit). */
 .app .tag-input { min-width: 90px; }
-.app .tag-input:not(:focus):placeholder-shown { min-width: 0; width: 0; }
+/* It folds away only once a press elsewhere is released (.kwide until then): folding on the press itself moved the
+   card under the pointer, so Save story missed the click and nothing was saved (the owner, 2026-12-02: "tags added
+   weren't saved"). */
+.app .tag-input:not(:focus):not(.kwide):placeholder-shown { min-width: 0; width: 0; }
 
 /* Chart viewer (DESIGN.md › Chart viewer): a story's chart full screen over a dark backdrop. It opens like a
    dialog (a fade, the chart from 0.96, --d-base on --ease-out) except from the keyboard; moving between charts

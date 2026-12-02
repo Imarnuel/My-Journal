@@ -132,6 +132,25 @@ test("adding an account from a new story keeps your progress and brings you back
   await expect(page.locator("#nB")).toHaveValue("");
 });
 
+test("tags typed in, then Save story pressed straight away: the story saves with its tags (the owner, 2026-12-02)", async ({ page }) => {
+  await page.goto("/new");
+  await page.getByRole("group", { name: "Tags" }).click();
+  for (const t of ["London open", "Retest"]) {
+    await page.keyboard.type(t);
+    await page.keyboard.press("Enter");
+  }
+  // The cursor is still in Tags: pressing Save must not move the button out from under the pointer.
+  await page.getByRole("button", { name: "Save story" }).click();
+  await expect(page).toHaveURL(/\/log$/);
+  const saved = await page.evaluate(async () => {
+    const url = performance.getEntriesByType("resource").map((e) => e.name).filter((n) => n.includes("/src/data/store.ts")).pop() ?? "/src/data/store.ts";
+    const m = await import(/* @vite-ignore */ url);
+    const st = m.useStore.getState();
+    return { tags: st.entries.at(-1)?.tags, known: st.tags.some((t: { t: string }) => t.t === "London open") };
+  });
+  expect(saved).toEqual({ tags: ["London open", "Retest"], known: true });
+});
+
 test("leaving a new story and coming back resumes it; Save lets it go", async ({ page }) => {
   await page.goto("/new");
   await page.locator("#nB").fill("Waited for the retest.");

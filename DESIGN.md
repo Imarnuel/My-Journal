@@ -648,6 +648,10 @@ doing. Instead of returning me back to the trade log I was working on, we need t
   or Cancel. Kept for the session (a reload starts fresh).
 - **Readings carry on**: charts or a voice note still being read while you're away fill the kept draft, with the
   page's rules (nothing you set by hand is changed).
+- **Tags typed in, then Save story pressed at once, save** (the owner, 2026-12-02: "tags added weren't saved"). The
+  tag input folded away as the cursor left it, on the press itself, which moved Save story up under the pointer, so
+  the release missed it and nothing was saved. The input now folds only once that press is released (`.kwide`);
+  Tags and Mistakes alike.
 - **Add account and New setup bring you back** when opened from a story (`?back=`): the breadcrumb starts with the
   story ("New chart story › Add an account"), and saving returns to the story with the new account or setup
   picked. From a saved story, it is set on that story. Opened anywhere else, they behave as before.

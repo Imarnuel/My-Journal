@@ -1631,6 +1631,14 @@ const CHIP_WORDS: Record<ChipKind, { group: string; add: string; none: string }>
  * first), Enter adds the first match or a new one, Backspace on an empty field removes the last chip. New chips
  * from a voice note arrive in a short wave. One behaviour for both fields (01-decisions.md › Tags).
  */
+/** Is a pointer pressed right now (a blur caused by a press, not by Tab)? Tracked once for the page. */
+let pointerDown = false;
+if (typeof window !== "undefined") {
+  window.addEventListener("pointerdown", () => (pointerDown = true), true);
+  window.addEventListener("pointerup", () => setTimeout(() => (pointerDown = false)), true);
+  window.addEventListener("pointercancel", () => (pointerDown = false), true);
+}
+
 function ChipField({ field, items, vocab, fresh, menu, onChange, onNew, toastA }: {
   field: ChipKind;
   items: string[];
@@ -1642,6 +1650,18 @@ function ChipField({ field, items, vocab, fresh, menu, onChange, onNew, toastA }
   toastA: ReturnType<typeof useToastAction>;
 }) {
   const [q, setQ] = useState("");
+  // The input keeps its width until a press that took the cursor away is released (see .kwide in globals.css).
+  const [wide, setWide] = useState(false);
+  const onBlurWide = () => {
+    if (!pointerDown) return setWide(false);
+    const done = () => {
+      window.removeEventListener("pointerup", done, true);
+      window.removeEventListener("pointercancel", done, true);
+      setTimeout(() => setWide(false)); // after the click lands where it was aimed
+    };
+    window.addEventListener("pointerup", done, true);
+    window.addEventListener("pointercancel", done, true);
+  };
   const w = CHIP_WORDS[field];
   const ids = { input: `${field}input`, list: `${field}sug` };
   const sugg = tagSuggestions(vocab, items, q);
@@ -1715,10 +1735,12 @@ function ChipField({ field, items, vocab, fresh, menu, onChange, onNew, toastA }
             menu.open(field);
           }}
           onFocus={() => {
+            setWide(true);
             if (!menu.isOpen(field)) menu.open(field);
           }}
+          onBlur={onBlurWide}
           onKeyDown={onKey}
-          className="tag-input"
+          className={wide ? "tag-input kwide" : "tag-input"}
           style={{ flex: 1, font: "inherit", fontSize: "14px", color: "var(--text-1)", background: "transparent", border: 0, outline: "none", padding: "4px 2px" }}
         />
       </div>
