@@ -75,3 +75,27 @@ test("Grid view shows the draft as the first card", async ({ page }) => {
   await expect(page.locator("li.tcard").first()).toHaveClass(/kdraft/);
   await expect(page.locator("li.tcard").first()).toContainText("Draft");
 });
+
+test("leaving a new story with something in it says \"Saved as a draft\"; a blank one, Add account or New setup don't", async ({ page }) => {
+  await page.goto("/new");
+  await page.getByRole("link", { name: "Trade log" }).first().click();
+  await expect(page).toHaveURL(/\/log$/);
+  await page.waitForTimeout(200);
+  await expect(page.getByText("Saved as a draft")).toHaveCount(0);
+
+  await page.getByRole("link", { name: "New chart story" }).first().click();
+  await page.locator("#nB").fill("Took the retest.");
+  await page.getByRole("button", { name: "Setup" }).click();
+  await page.getByRole("link", { name: "New setup" }).click();
+  await expect(page).toHaveURL(/\/playbook\/new/);
+  await page.waitForTimeout(200);
+  await expect(page.getByText("Saved as a draft")).toHaveCount(0);
+
+  await page.getByRole("link", { name: "Trade log" }).first().click();
+  await page.getByRole("link", { name: "New chart story" }).first().click();
+  await expect(page.locator("#nB")).toHaveValue("Took the retest.");
+  await page.getByRole("link", { name: "Trade log" }).first().click();
+  await expect(page.getByText("Saved as a draft")).toBeVisible();
+  await expect(page.locator("li.kdraft")).toHaveCount(1);
+});
+

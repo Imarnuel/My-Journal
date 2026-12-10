@@ -252,12 +252,12 @@ html.theme-fade, html.theme-fade *, html.theme-fade *::before, html.theme-fade *
 .app .kacct > svg { color: var(--text-2); flex: none; }
 @media (hover: hover) and (pointer: fine) { .app .kacct:hover { background: var(--surface-hover); } }
 /* Trade log rows, your words first (DESIGN.md › Trade log rows): text, one chart, "+N charts", the actions. */
-.kjrow { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr) 128px 72px auto; align-items: center; gap: 24px; padding: 12px 24px; border-top: 1px solid var(--border-subtle); }
+.kjrow { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr) 128px 72px auto; align-items: center; gap: 24px; padding: 16px 24px; border-top: 1px solid var(--border-subtle); }
 .kjrow-text { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .kjrow-words { font-size: 12px; line-height: 16px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kjrow-meta { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 12px; line-height: 16px; color: var(--text-3); white-space: nowrap; }
 .kjrow-one { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.kjrow-tagline { color: var(--text-2); }
+.kjrow-tagline { color: var(--text-2); margin-top: 4px; } /* 8px above the tags: their own line (the owner, 2026-12-10: "choked") */
 /* Trade log row details (DESIGN.md › Trade log rows): each detail with its icon where it has one, a quiet dot
    between them, one line cut with an ellipsis. Tags as quiet filled chips: 20px, inset fill with a hairline, 12px
    text, 4px apart, on one line; the ones that don't fit are cut at the row's edge. */

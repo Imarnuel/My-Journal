@@ -55,6 +55,7 @@ import { StorySprite } from "./story/StorySprite";
 import { CANVAS_EXTRAS, captionOf, newStoryStart } from "./story/canvas";
 import { clearDraft, hasContent, keepDraft, keptDraft } from "./story/newDraft";
 import { MENU_W, MENU_W_SEARCH, MenuAction, MenuChip, MenuIcon } from "../components/primitives/MenuParts";
+import { toast as showToast } from "../components/primitives/toast";
 import { PairList } from "./story/PairMenu";
 import { yourPairs } from "../lib/instruments";
 import { chartFill } from "../lib/chartFill";
@@ -171,6 +172,27 @@ function StoryScreen({ id }: { id: string | null }) {
     if (saved || !kept.current) return;
     keepDraft({ key: draftKey.current, story: draft, start: draftStart.current, kinds: pendingKinds, dateByHand: dateByHand.current, statusByHand: statusByHand.current, accountAuto: accountAuto.current, audio: pendingAudio.current });
   });
+  // Leaving a new story with something in it, without Save story or Cancel, says it was kept as a draft (the owner,
+  // 2026-12-10: "there's no toast to say something has gone to the draft"). Not when the page goes to Add account
+  // or New setup (a link with ?back=): those bring you straight back. DESIGN.md › Saved draft.
+  const returning = useRef(false);
+  const mounted = useRef(false);
+  useEffect(() => {
+    if (saved) return;
+    mounted.current = true;
+    const onClick = (e: Event) => {
+      if ((e.target as HTMLElement | null)?.closest?.('a[href*="back="]')) returning.current = true;
+    };
+    document.addEventListener("click", onClick, true);
+    return () => {
+      document.removeEventListener("click", onClick, true);
+      mounted.current = false;
+      // After this tick, so a remount of the same page (React's development double run) says nothing.
+      setTimeout(() => {
+        if (!mounted.current && kept.current && !returning.current && hasContent(keptDraft())) showToast("Saved as a draft", undefined, "done");
+      }, 0);
+    };
+  }, [saved]);
   // Cancel lets the draft go at once, with Undo for 6 seconds (behaviour kit; DESIGN.md › Saved draft). Undo puts it
   // back as the Trade log's Draft row, and New chart story resumes it.
   const cancelDraft = () => {
