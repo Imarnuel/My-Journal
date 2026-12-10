@@ -47,6 +47,15 @@ describe("what Gemini is asked", () => {
     expect(sc.properties.reflection.description).toMatch(/Not a rule or an instruction/);
     expect(voicePrompt(ctx)).toMatch(/never as a list of rules/);
   });
+  it("an added note is told the notes so far and asked only for what is new (Add to note, the owner, 2026-12-10)", () => {
+    expect(voicePrompt(ctx)).not.toContain("adds to an earlier note");
+    const p = voicePrompt({ ...ctx, earlier: { before: "Long on the retest.", refl: "" } });
+    expect(p).toContain("This note adds to an earlier note about the same trade.");
+    expect(p).toContain("Before / during: Long on the retest.");
+    expect(p).toContain("Reflection: (empty)");
+    expect(p).toContain("only with what this note adds");
+  });
+
   it("the answer's setup and headspace can only be from the user's lists, or null", () => {
     const sc = voiceSchema(ctx) as { properties: Record<string, { enum?: unknown[] }> };
     expect(sc.properties.setup.enum).toEqual(["4H supply pullback", "London breakout", null]);

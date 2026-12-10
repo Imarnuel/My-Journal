@@ -98,8 +98,30 @@ reason, replace it.
   repeating it.
 
 ## Voice note
-- **Re-record is a labelled button** ("Re-record" with the mic), not a bare icon, so it can be found. It
-  records a new note and, like the first one, fills only what is still empty.
+- **Add to note is a labelled button** ("Add to note" with the mic), not a bare icon, so it can be found. It
+  was "Re-record"; it records one more note that adds to the first (below, Voice note: Add to note).
+
+## Voice note: Add to note
+Why: the owner, 2026-12-10: "the moment I try to re-record to add more, it doesn't fill the input." Re-record
+filled only what was still empty, so with both notes written the second note's words went nowhere, and its
+transcript and recording replaced the first ones. The owner chose (2026-12-10, "build it"):
+- **The button is "Add to note"**, in the voice colour with the mic, at the far right of the voice row. Its
+  caption (title): "Record more. It's added to your notes."
+- **A note added to one already there goes under the notes.** Its Before / during and Reflection are added
+  under what is there as a new paragraph; nothing already written, by voice or by hand, is rewritten (AI only
+  pre-fills). A note box that is empty simply fills. The reading is told the notes so far and writes only what
+  the new note adds, leaving a box empty if the note only repeats it. Suggested stays only while all of the
+  reflection was inferred.
+- **The rest works as for the first note**: setup, plan, headspace, status, account and the result fill only
+  while still empty; new tags and mistakes are added.
+- **What you said keeps both transcripts**, one after the other, a blank line between. The length adds up
+  ("From your 0:55 voice note").
+- **Both recordings are kept** (when Keep recordings is on) and play one after the other as one note, the time
+  counting across them.
+- **While it reads, the two note boxes shimmer too**, since they will be added to. The toast says "Added to
+  your notes" when only the notes changed; otherwise it lists what was filled, as before.
+- Not chosen: the AI merging both notes into one rewritten reflection. It would read more smoothly but could
+  rewrite words the trader typed.
 - **When a note can't be made out, the card offers only "Record again".** No "Type instead": the two note
   boxes (Before / during, Reflection) sit right below it and can always be typed in. Why: the owner pointed out
   the typing boxes are already there, so the button repeated them (open question 10, 2026-11-20).
@@ -218,7 +240,7 @@ responsiveness … fix it without my permission". Checked on every screen at 390
 ## Voice note: the AI mic
 - **One mark wherever a voice note is recorded:** a filled mic with a small four-point sparkle cut into its
   top-right corner (`AiMic`, `src/components/primitives/AiMic.tsx`). The mic says "record", the sparkle says the note
-  is read for you. It replaces the outline mic on Talk it through (20px in its 48px circle), Re-record, Record again
+  is read for you. It replaces the outline mic on Talk it through (20px in its 48px circle), Add to note (was Re-record), Record again
   and the Trade log's "Add a note" (16px). In the circle the mic sits just left of centre and the sparkle to its upper
   right, so the pair reads balanced: centring the pair left the mic too far left, centring the mic left the
   sparkle too close to the edge (the owner, 2026-11-23: "it's not optically aligned", then "the after is too close
@@ -394,7 +416,7 @@ a control. Source: the Notes card in `src/screens/ChartStory.tsx`.
   (quiet 28px button in `--loss` with a ×). Green isn't in the palette and blue means profit, so Keep stays
   neutral rather than green.
 - **Voice row**: a 28px play circle, the length, "What you said" as a ghost button with a speech icon and a
-  chevron that turns when open, and Re-record in the voice colour with a mic, at the far right.
+  chevron that turns when open, and Add to note (was Re-record) in the voice colour with a mic, at the far right.
 - Labels sit 8px above their fields.
 - **Sizes** (the owner, 2026-11-22, on the Notes card): "Talk it through" at 14px (500), its line under it
   ("Why you took it and how it went…") at 12px, and the field labels "Before / during" and "Reflection" at 14px
@@ -884,7 +906,7 @@ Databricks (filled values marked as new), Lyssna and Lightfield (the error in pl
   change the lesson dropped), never a list of rules or new wording. For that note: "I was greedy and held too
   long. On a day trade I should have taken profits at the intermediate low, or at least put my stop to
   breakeven. Holding longer needed an entry from the FVG." Before / during stays short shorthand. Notes already filled keep their text;
-  Re-record writes them the new way.
+  A note added with Add to note writes its part the new way.
 
 ## Pair picker (search or type, nothing limited)
 Why: the owner, 2026-11-22: the Pair menu only offered nine fixed pairs, so anyone trading crosses, indices,

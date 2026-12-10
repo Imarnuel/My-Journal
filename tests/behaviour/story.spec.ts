@@ -400,17 +400,30 @@ test("Suggested reflection: Keep makes it yours, Delete has Undo, editing makes 
   await expect(page.locator("#nR")).toHaveValue(/Waiting for the candle/);
 });
 
-test("re-record fills only what is still empty", async ({ page }) => {
+test("Add to note adds the new note under the notes, keeps both transcripts and adds up the length", async ({ page }) => {
   await openStory(page);
   await page.locator("#nR").fill("");
   await page.locator("#nB").fill("Kept as typed.");
-  await page.getByRole("button", { name: "Re-record" }).click();
+  await expect(page.getByText("From your 0:24 voice note")).toBeVisible();
+  const add = page.getByRole("button", { name: "Add to note" });
+  await expect(add).toHaveAttribute("title", "Record more. It's added to your notes.");
+  await add.click();
   await expect(page.getByText(/Listening/)).toBeVisible();
   await page.getByRole("button", { name: "Stop", exact: true }).click();
-  await expect(toast(page)).toContainText("Both notes filled from your voice note");
-  await expect(page.locator("#nB")).toHaveValue("Kept as typed.");
-  await expect(page.locator("#nR")).toHaveValue(/Waiting for the candle/);
+  await expect(toast(page)).toContainText("Added to your notes");
+  // What was typed stays first; the new note's words go under it.
+  await expect(page.locator("#nB")).toHaveValue(/^Kept as typed\.\n\nShort from last week's 4H supply zone/);
+  await expect(page.locator("#nR")).toHaveValue(/^Waiting for the candle/);
   await expect(page.getByRole("button", { name: "Setup" })).toContainText("4H supply pullback");
+  await expect(page.getByText("From your 0:48 voice note")).toBeVisible();
+  await page.getByRole("button", { name: "What you said" }).click();
+  await expect(page.locator("p.kreveal")).toContainText(/Stuck to the plan\."\s+"Weekly and daily/);
+  // A third note adds again, never rewriting.
+  await page.getByRole("button", { name: "Add to note" }).click();
+  await page.getByRole("button", { name: "Stop", exact: true }).click();
+  await expect(page.getByText("From your 1:12 voice note")).toBeVisible();
+  await expect(page.locator("#nR")).toHaveValue(/Worth repeating\.\n\nWaiting for the candle/);
+  await expect(page.locator("#nB")).toHaveValue(/^Kept as typed\./);
 });
 
 test("play and pause the voice note; What you said shows the transcript with tag words highlighted", async ({ page }) => {

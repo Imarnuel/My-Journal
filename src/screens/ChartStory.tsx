@@ -47,7 +47,7 @@ import { cancelVoiceRead, clearVoiceFailure, connectVoice, readVoice, retargetVo
 import { startRecorder, type Recorder, type Recording } from "../lib/recorder";
 import type { VoiceContext } from "../lib/voicePrompt";
 import type { Outcome } from "../lib/voiceNote";
-import { loadVoiceAudio, saveVoiceAudio } from "../data/voiceAudio";
+import { addVoiceAudio, loadVoiceAudio, saveVoiceAudio } from "../data/voiceAudio";
 import type { ChartRead } from "../lib/chartRead";
 import { useMenu, useToastAction } from "./useKit";
 import { StorySprite } from "./story/StorySprite";
@@ -137,7 +137,7 @@ function StoryScreen({ id }: { id: string | null }) {
   // Real journal: the microphone recorder, the last recording (kept for Try again), Gemini reading it,
   // and the story's own recording for playback (DESIGN.md › Real app).
   const recorder = useRef<Recorder | null>(null);
-  const pendingAudio = useRef<Blob | null>(kept0.current?.audio ?? null);
+  const pendingAudio = useRef<Blob[]>(kept0.current?.audio ?? []);
   const saving = useRef(false); // Save story runs once per press
   // What was just filled (a brief glow) and the tags that just arrived (a short wave). DESIGN.md › Voice note
   // feedback. What the reading card says comes from the reading service (story/voiceReading.ts).
@@ -200,7 +200,9 @@ function StoryScreen({ id }: { id: string | null }) {
     if (!saved) setDateAuto(readTarget, !dateByHand.current);
   }, [saved, readTarget]);
   const readTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
-  const [audioUrl, setAudioUrl] = useState<string | null>(null);
+  // The story's recordings, in order (Add to note keeps each one); they play one after the other.
+  const [audioUrls, setAudioUrls] = useState<string[]>(() => pendingAudio.current.map((b) => URL.createObjectURL(b)));
+  const clipStart = useRef(0);
   const audioEl = useRef<HTMLAudioElement | null>(null);
   const [unreadable, setUnreadable] = useState(() => query("charts") === "unreadable");
   const recT = useRef<ReturnType<typeof setInterval>>(undefined);
@@ -241,7 +243,7 @@ function StoryScreen({ id }: { id: string | null }) {
   useEffect(() => {
     if (!REAL || !saved || !id) return;
     let live = true;
-    loadVoiceAudio(id).then((u) => live && setAudioUrl(u));
+    loadVoiceAudio(id).then((u) => live && setAudioUrls(u));
     return () => void (live = false);
   }, [saved, id]);
 
@@ -461,10 +463,10 @@ function StoryScreen({ id }: { id: string | null }) {
     }
     await readAndFill(secs, rec);
   };
-  /** Read a note (story/voiceReading.ts); the answer fills what is still empty when it arrives. */
+  /** Read a note (story/voiceReading.ts); the answer fills what is still empty, or adds to the notes, when it arrives. */
   const readAndFill = (secs: number, rec?: Recording, ctx?: VoiceContext) => {
     setVoiceError(null);
-    readVoice(readTarget, secs, rec, ctx ?? (rec ? voiceContext() : undefined));
+    readVoice(readTarget, secs, rec, ctx ?? (rec ? voiceContext(s) : undefined));
   };
   /** The answer lands on this page: fill from the story as it is now, glow, and say what was filled. */
   const applyVoice = (res: VoiceNoteFill, rec?: Recording) => {
@@ -473,7 +475,7 @@ function StoryScreen({ id }: { id: string | null }) {
     const prev = prevOf(cur, patch);
     registerKinds(newKinds);
     update(patch);
-    if (rec) keepRecording(rec.blob);
+    if (rec) keepRecording(rec.blob, cur.voice);
     // What it filled glows together, new tags arrive in a short wave (not on reduced motion, handled in CSS).
     // Cleared after the glow so it never replays.
     const keys: string[] = (["before", "refl", "setup", "tags", "mistakes", "followed", "headspace"] as const).filter((k) => k in patch);
@@ -481,7 +483,7 @@ function StoryScreen({ id }: { id: string | null }) {
     setJustFilled(new Set(keys));
     setNewTags([...(patch.tags ?? []).filter((t) => !cur.tags.includes(t)), ...(patch.mistakes ?? []).filter((t) => !cur.mistakes.includes(t))]);
     readTimers.current.push(setTimeout(() => (setJustFilled(new Set()), setNewTags([])), 1400));
-    toastA(voiceToast(filled), () => update(prev), "voice");
+    toastA(voiceToast(filled, cur.voice && ("before" in patch || "refl" in patch)), () => update(prev), "voice");
   };
   applyVoiceRef.current = applyVoice;
   /**
@@ -536,32 +538,49 @@ function StoryScreen({ id }: { id: string | null }) {
   /** A field's voice moment: shimmer while the note is read (only if still empty), glow just after. */
   const fx = (key: string, empty: boolean): Fx => (reading && empty ? "awaiting" : justFilled.has(key) ? "filled" : undefined);
   /** Keep the recording with the story, unless Settings › Voice notes › Keep recordings is off. */
-  const keepRecording = (blob: Blob) => {
+  const keepRecording = (blob: Blob, adding: boolean) => {
     const keep = (useStore.getState().settings.keepRecordings as boolean | undefined) ?? SETTINGS_DEFAULTS.keepRecordings;
     audioEl.current?.pause();
     audioEl.current = null;
+    setPlaying(false);
+    setPSec(0);
     if (!keep) {
-      setAudioUrl(null);
+      if (!adding) setAudioUrls([]);
       return;
     }
-    setAudioUrl(URL.createObjectURL(blob));
-    if (saved && id) void saveVoiceAudio(id, blob);
-    else pendingAudio.current = blob;
+    // An added note's clip plays after the ones before it (DESIGN.md › Voice note: Add to note).
+    const url = URL.createObjectURL(blob);
+    setAudioUrls((u) => (adding ? [...u, url] : [url]));
+    if (saved && id) void (adding ? addVoiceAudio(id, blob) : saveVoiceAudio(id, blob));
+    else pendingAudio.current = adding ? [...pendingAudio.current, blob] : [blob];
   };
   const len = s.voiceLen;
+  /** Play the clips one after the other, the time counting across them. */
+  const playClip = (i: number) => {
+    const a = (audioEl.current = new Audio(audioUrls[i]));
+    a.ontimeupdate = () => setPSec(clipStart.current + Math.floor(a.currentTime));
+    a.onended = () => {
+      if (i + 1 < audioUrls.length) {
+        // A recording's duration can read as Infinity; where it ended is always known.
+        clipStart.current += Math.round(a.currentTime) || 0;
+        playClip(i + 1);
+        return;
+      }
+      audioEl.current = null;
+      clipStart.current = 0;
+      setPlaying(false);
+      setPSec(0);
+    };
+    void a.play();
+  };
   const togglePlay = () => {
-    if (REAL && audioUrl) {
-      const a = audioEl.current ?? (audioEl.current = new Audio(audioUrl));
-      a.ontimeupdate = () => setPSec(Math.floor(a.currentTime));
-      a.onended = () => {
-        setPlaying(false);
-        setPSec(0);
-      };
+    if (REAL && audioUrls.length) {
       if (playing) {
-        a.pause();
+        audioEl.current?.pause();
         setPlaying(false);
       } else {
-        void a.play();
+        if (audioEl.current) void audioEl.current.play();
+        else (clipStart.current = 0), playClip(0);
         setPlaying(true);
       }
       return;
@@ -701,7 +720,7 @@ function StoryScreen({ id }: { id: string | null }) {
     retargetVoice(draftKey.current, nid); // and so does a voice note still being read
     if (s.voiceLen) setExtras(nid, { voiceLen: s.voiceLen });
     // The recording is written before the story page opens, so the page finds it.
-    if (pendingAudio.current) await saveVoiceAudio(nid, pendingAudio.current);
+    if (pendingAudio.current.length) await saveVoiceAudio(nid, pendingAudio.current);
     // Back to the Trade log (the owner, 2026-11-29: "when I save a log, let it go back to trade log"). Charts and a
     // voice note still being read keep going and fill the saved story there (DESIGN.md › Reading carries on).
     nav("/log");
@@ -1088,7 +1107,7 @@ function StoryScreen({ id }: { id: string | null }) {
                   Before / during
                 </label>
               </div>
-              <div className="kfx" data-fx={fx("before", !s.before.trim())} style={{ borderRadius: "var(--r-md)" }}>
+              <div className="kfx" data-fx={fx("before", !s.before.trim() || s.voice)} style={{ borderRadius: "var(--r-md)" }}>
               <textarea id="nB" className="ghost" rows={2} placeholder={REAL ? undefined : "Fills from your note, or write it yourself"} value={s.before} onChange={(e) => update({ before: e.target.value })} style={NOTE_FIELD} />
               </div>
             </div>
@@ -1105,7 +1124,7 @@ function StoryScreen({ id }: { id: string | null }) {
                   </span>
                 ) : null}
               </div>
-              <div className="kfx" data-fx={fx("refl", !s.refl.trim())} style={{ borderRadius: "var(--r-md)" }}>
+              <div className="kfx" data-fx={fx("refl", !s.refl.trim() || s.voice)} style={{ borderRadius: "var(--r-md)" }}>
               <textarea id="nR" className="ghost" rows={2} placeholder={REAL ? undefined : "Fills from your note, or write it yourself"} value={s.refl} onChange={(e) => update({ refl: e.target.value, suggested: false })} style={NOTE_FIELD} />
               </div>
               {s.suggested && s.refl ? (
@@ -1139,7 +1158,7 @@ function StoryScreen({ id }: { id: string | null }) {
               <>
                 {/* The voice note row: one height (28px controls), 14px control labels, 12px for the length. */}
                 <div className="kvoice-row kswap">
-                  {REAL && !audioUrl ? null : (
+                  {REAL && !audioUrls.length ? null : (
                   <button type="button" className="kplay" aria-label={playing ? "Pause your voice note" : "Play your voice note"} onClick={togglePlay}>
                     {playing ? (
                       <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -1163,14 +1182,15 @@ function StoryScreen({ id }: { id: string | null }) {
                       <path d="M6 9l6 6 6-6" />
                     </svg>
                   </button>
-                  {/* Re-record in the voice colour, so it reads as the voice action (DESIGN.md). */}
-                  <button type="button" className="btn btn-q kbtn-sm kbtn-voice" title="Record a new note. It fills only what is still empty." onClick={startRec} style={{ marginLeft: "auto" }}>
+                  {/* Add to note in the voice colour, so it reads as the voice action: a new note adds to this one
+                      (DESIGN.md › Voice note: Add to note). */}
+                  <button type="button" className="btn btn-q kbtn-sm kbtn-voice" title="Record more. It's added to your notes." onClick={startRec} style={{ marginLeft: "auto" }}>
                     <Mic />
-                    Re-record
+                    Add to note
                   </button>
                 </div>
                 {said ? (
-                  <p className="kreveal" style={{ margin: 0, fontSize: "14px", lineHeight: "20px", color: "var(--text-2)", padding: "12px", borderRadius: "var(--r-md)", background: "var(--surface-inset)", border: "1px solid var(--border-subtle)" }}>
+                  <p className="kreveal" style={{ margin: 0, whiteSpace: "pre-line", fontSize: "14px", lineHeight: "20px", color: "var(--text-2)", padding: "12px", borderRadius: "var(--r-md)", background: "var(--surface-inset)", border: "1px solid var(--border-subtle)" }}>
                     {transcriptRuns(s.transcript).map((r, i) =>
                       r.mark ? (
                         <mark key={i} style={{ background: "color-mix(in srgb, var(--voice) 16%, transparent)", color: "var(--text-1)", borderRadius: "4px", padding: "0 2px" }}>
@@ -1528,9 +1548,11 @@ const VOICE_COPY: Record<VoiceProblem, { title: string; text: string }> = {
 };
 
 /** What the voice note server needs to map a note onto the user's own setups, tags and language. */
-function voiceContext(): VoiceContext {
+function voiceContext(s: Story): VoiceContext {
   const st = useStore.getState();
   return {
+    // Add to note: the notes so far, so the answer holds only what the new note adds.
+    ...(s.voice ? { earlier: { before: s.before, refl: s.refl } } : {}),
     setups: st.setups.filter((x) => !x.archived).map((x) => x.name),
     tags: [...st.tags].sort((a, b) => b.n - a.n).map((t) => ({ t: t.t, k: t.k })),
     headspaces: HEADSPACE,

@@ -14,7 +14,7 @@ vi.mock("./persist", () => ({
   toDataUrl: async (u: string) => u,
 }));
 
-const { sweepVoiceAudio } = await import("./voiceAudio");
+const { sweepVoiceAudio, addVoiceAudio, loadVoiceAudio } = await import("./voiceAudio");
 const { migrateData } = await import("./store");
 
 beforeEach(() => {
@@ -34,5 +34,25 @@ describe("kept recordings", () => {
     expect(saved.has("voice:e1")).toBe(true);
     await migrateData({ entries: [] }, 2);
     expect([...saved.keys()]).toEqual(["journal:main"]);
+  });
+  it("Add to note keeps each clip after the ones before; an older single recording still loads", async () => {
+    expect(await loadVoiceAudio("e1")).toEqual(["data:audio/webm;base64,AAAA"]);
+    // Node has no FileReader: a stand-in that reads a blob as a data URL.
+    vi.stubGlobal("FileReader", class {
+      result: string | null = null;
+      onload: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      error = null;
+      readAsDataURL(b: Blob) {
+        void b.arrayBuffer().then((buf) => ((this.result = `data:${b.type};base64,${Buffer.from(buf).toString("base64")}`), this.onload?.()));
+      }
+    });
+    await addVoiceAudio("e1", new Blob(["x"], { type: "audio/webm" }));
+    const clips = await loadVoiceAudio("e1");
+    expect(clips).toHaveLength(2);
+    expect(clips[0]).toBe("data:audio/webm;base64,AAAA");
+    expect(clips[1]).toMatch(/^data:audio\/webm;base64,/);
+    expect(await loadVoiceAudio("none")).toEqual([]);
+    vi.unstubAllGlobals();
   });
 });

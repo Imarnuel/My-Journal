@@ -106,6 +106,18 @@ describe("story rules", () => {
     expect(voiceToast(all.filled)).toBe("Both notes filled from your voice note");
   });
 
+  it("a note added to one already there goes under the notes, keeps both transcripts and adds the lengths", () => {
+    const had = { ...empty(), voice: true, voiceLen: "0:24", transcript: "first", before: "mine", refl: "R1", suggested: false, setup: "London breakout" };
+    const { patch, filled } = applyVoiceNote(had, { ...fill, length: "0:31", transcript: "second", before: "B2", refl: "R2" });
+    expect(patch).toMatchObject({ before: "mine\n\nB2", refl: "R1\n\nR2", suggested: false, transcript: "first\n\nsecond", voiceLen: "0:55" });
+    expect(patch.setup).toBeUndefined();
+    expect(voiceToast(filled.filter((f) => !f.includes("tag") && f !== "plan" && f !== "headspace"), true)).toBe("Added to your notes");
+    // Nothing new to say: the notes stay as they are.
+    const same = applyVoiceNote(had, { ...fill, before: "", refl: "" }).patch;
+    expect(same.before).toBeUndefined();
+    expect(same.refl).toBeUndefined();
+  });
+
   it("tag autocomplete: most used first, excludes tags already on the story, offers a new tag", () => {
     const vocab = [{ t: "Break of structure", n: 18, k: "Good" as const }, { t: "Supply zone", n: 7, k: "Good" as const }, { t: "Retest", n: 7, k: "Good" as const }];
     expect(tagSuggestions(vocab, ["Retest"], "").sug.map((v) => v.t)).toEqual(["Break of structure", "Supply zone"]);

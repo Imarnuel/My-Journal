@@ -307,13 +307,20 @@ export function nextId(entries: Pick<Entry, "id">[]): string {
  * that is already there (01-decisions.md, Purpose and Notes). Returns the change and the toast parts.
  */
 export function applyVoiceNote(s: Story, fill: VoiceNoteFill, opts: { statusByHand?: boolean; accountAuto?: boolean } = {}): { patch: Partial<Story>; filled: string[]; newKinds: Record<string, TagKind> } {
-  const patch: Partial<Story> = { voice: true, voiceLen: fill.length, transcript: fill.transcript };
+  // A note added to one already there (Add to note; the owner, 2026-12-10: re-recording "doesn't fill the input"):
+  // its words go under the notes, both transcripts are kept and the lengths add up. Nothing already written is
+  // rewritten, by voice or by hand. DESIGN.md › Voice note: Add to note.
+  const adding = s.voice;
+  const patch: Partial<Story> = adding
+    ? { voice: true, voiceLen: clock(clockSeconds(s.voiceLen) + clockSeconds(fill.length)), transcript: addParagraph(s.transcript, fill.transcript) }
+    : { voice: true, voiceLen: fill.length, transcript: fill.transcript };
   const filled: string[] = [];
   const newKinds: Record<string, TagKind> = {};
-  if (!s.before.trim() && fill.before) patch.before = fill.before;
-  if (!s.refl.trim() && fill.refl) {
-    patch.refl = fill.refl;
-    patch.suggested = fill.suggested;
+  if (fill.before && (!s.before.trim() || adding)) patch.before = addParagraph(s.before, fill.before);
+  if (fill.refl && (!s.refl.trim() || adding)) {
+    patch.refl = addParagraph(s.refl, fill.refl);
+    // Suggested only while all of it was inferred.
+    patch.suggested = s.refl.trim() ? s.suggested && fill.suggested : fill.suggested;
   }
   if (!s.setup && fill.setup) {
     patch.setup = fill.setup;
@@ -360,9 +367,13 @@ export function applyVoiceNote(s: Story, fill: VoiceNoteFill, opts: { statusByHa
   return { patch, filled, newKinds };
 }
 
+/** Words added under what is there, as a new paragraph (or on their own when there is nothing yet). */
+export const addParagraph = (cur: string, add: string) => (cur.trim() && add.trim() ? `${cur.trimEnd()}\n\n${add.trim()}` : add.trim() || cur);
+
 /** The toast after a voice note: what it filled besides the notes (DESIGN.md, Toasts). */
-export function voiceToast(filled: string[]): string {
-  if (!filled.length) return "Both notes filled from your voice note";
+export function voiceToast(filled: string[], added = false): string {
+  // Add to note: the words went under the notes, so the toast says added, not filled.
+  if (!filled.length) return added ? "Added to your notes" : "Both notes filled from your voice note";
   const parts = filled.map((x) => x.toLowerCase());
   const list = parts.length === 1 ? parts[0] : `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
   // What was filled leads, no colon (the owner, 2026-11-22: "why is the toast microcopy carrying a colon?").

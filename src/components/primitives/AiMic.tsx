@@ -3,7 +3,7 @@
 // Placement: in a circle (Talk it through) the mic sits just left of centre and the sparkle to its upper right, so
 // the pair reads balanced: centring the pair left the mic too far left, centring the mic left the sparkle too close
 // to the edge (the owner, 2026-11-23: "it's not optically aligned", then "the after is too close to the right"). The
-// mic sits a hair below centre because its solid top reads high. Beside a label (Re-record, Add a note) the whole
+// mic sits a hair below centre because its solid top reads high. Beside a label (Add to note, Add a note) the whole
 // mark fits its box, so the sparkle never crowds the text.
 import { useId } from "react";
 

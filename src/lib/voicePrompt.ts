@@ -17,6 +17,8 @@ export type VoiceContext = {
   language: string;
   /** The trader's accounts (names exactly as in Accounts), not archived. */
   accounts?: string[];
+  /** This note adds to an earlier one (Add to note): the notes as they are now, so only what is new is written. */
+  earlier?: { before: string; refl: string };
 };
 
 const KINDS: TagKind[] = ["Good", "Mistake", "Neutral"];
@@ -87,6 +89,14 @@ export function voicePrompt(ctx: VoiceContext): string {
     `The trader's accounts: ${ctx.accounts?.length ? ctx.accounts.join(", ") : "none yet"}.`,
     `Headspace options: ${ctx.headspaces.join(", ")}. Pick the closest one to how they felt (for example greedy or euphoric is Overconfident, FOMO or impatient is Rushed, scared or hesitant is Anxious, angry or revenge is Frustrated), only from these.`,
     "If there is no understandable speech, set unclear to true and leave everything else empty or null.",
+    ...(ctx.earlier
+      ? [
+          "This note adds to an earlier note about the same trade. Their notes so far:",
+          `Before / during: ${clean(ctx.earlier.before, 1200) || "(empty)"}`,
+          `Reflection: ${clean(ctx.earlier.refl, 1200) || "(empty)"}`,
+          "Write Before / during and Reflection only with what this note adds; they go under the notes so far. Leave either empty if this note only repeats it. The transcript is this note only.",
+        ]
+      : []),
   ].join("\n");
 }
 

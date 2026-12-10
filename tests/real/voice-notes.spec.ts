@@ -256,3 +256,60 @@ test("left while the note is read: the story fills quietly and shows it on retur
   await expect(page.locator("#nB")).toHaveValue("Long on the London breakout retest.");
   await expect(page.locator(".pill", { hasText: "Retest" })).toBeVisible();
 });
+
+test("Add to note: a second note goes under the notes, both recordings are kept and play in turn", async ({ page }) => {
+  const second = { ...fill, length: "0:02", transcript: "Moved my stop to [[breakeven]] too early.", before: "Stop to breakeven at 1R.", refl: "Moving the stop early cost me the rest.", suggested: false, tags: [{ t: "Moved stop", k: "Mistake" }] };
+  const posts = await server(page, [fill, second]);
+  await page.goto("/settings");
+  await page.getByRole("switch", { name: "Keep recordings" }).click();
+  await saveTalkedStory(page);
+  await expect(page.locator("#nR")).toHaveValue("Waiting for the retest paid.");
+  await page.getByRole("button", { name: "Add to note" }).click();
+  await expect(page.getByText(/Listening/)).toBeVisible();
+  await page.waitForTimeout(1200);
+  await page.getByRole("button", { name: "Stop", exact: true }).click();
+  // While it reads, the notes it will add to shimmer too.
+  await expect(page.locator('.kfx[data-fx="awaiting"]').filter({ has: page.locator("#nR") })).toHaveCount(1);
+  await expect(page.locator("#nB")).toHaveValue("Long on the London breakout retest.\n\nStop to breakeven at 1R.");
+  await expect(page.locator("#nR")).toHaveValue("Waiting for the retest paid.\n\nMoving the stop early cost me the rest.");
+  await expect(page.locator(".pill", { hasText: "Moved stop" })).toBeVisible();
+  await expect(page.getByText("From your 0:05 voice note")).toBeVisible();
+  await page.getByRole("button", { name: "What you said" }).click();
+  await expect(page.locator("p.kreveal")).toContainText("felt calm.");
+  await expect(page.locator("p.kreveal")).toContainText("Moved my stop to breakeven too early.");
+  // The second reading was told the notes so far, so it writes only what is new.
+  const sent = JSON.parse(posts[1]);
+  expect(sent.context.earlier).toEqual({ before: "Long on the London breakout retest.", refl: "Waiting for the retest paid." });
+  expect(JSON.parse(posts[0]).context.earlier).toBeUndefined();
+  // Both recordings stay with the story, and come back on a fresh visit.
+  await page.reload();
+  await expect(page.locator("#nR")).toHaveValue(/Moving the stop early/);
+  const clips = await page.evaluate(
+    () =>
+      new Promise<number>((resolve) => {
+        const req = indexedDB.open("journal-real", 1);
+        req.onsuccess = () => {
+          const id = location.pathname.split("/").pop();
+          const r = req.result.transaction("kv").objectStore("kv").get(`voice:${id}`);
+          r.onsuccess = () => resolve(String(r.result ?? "").split("\n").filter((u) => u.startsWith("data:")).length);
+        };
+      }),
+  );
+  expect(clips).toBe(2);
+  // Play runs through the first clip into the second, the time counting on, then stops.
+  const seen = page.evaluate(
+    () =>
+      new Promise<string[]>((resolve) => {
+        const texts = new Set<string>();
+        const t = setInterval(() => {
+          const x = document.querySelector(".kvoice-len")?.textContent ?? "";
+          if (x.startsWith("Playing")) texts.add(x);
+          else if (texts.size) (clearInterval(t), resolve([...texts]));
+        }, 50);
+      }),
+  );
+  await page.getByRole("button", { name: "Play your voice note" }).click();
+  await expect(page.getByRole("button", { name: "Play your voice note" })).toBeVisible({ timeout: 8000 });
+  const shown = await seen;
+  expect(shown.some((x) => /Playing 0:0[2-5] of 0:05/.test(x))).toBe(true);
+});

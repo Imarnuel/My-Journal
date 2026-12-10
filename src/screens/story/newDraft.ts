@@ -16,8 +16,8 @@ export type KeptDraft = {
   dateByHand: boolean;
   statusByHand: boolean;
   accountAuto: boolean;
-  /** The note's recording, kept for Save when Keep recordings is on. */
-  audio: Blob | null;
+  /** The notes' recordings, in order, kept for Save when Keep recordings is on. */
+  audio: Blob[];
 };
 
 let kept: KeptDraft | null = null;

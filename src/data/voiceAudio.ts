@@ -14,21 +14,34 @@ const toDataUrl = (blob: Blob) =>
     r.readAsDataURL(blob);
   });
 
-export async function saveVoiceAudio(id: string, blob: Blob): Promise<void> {
+/** The story's recordings, in order: a note added later (Add to note) is kept after the first. */
+export async function saveVoiceAudio(id: string, clips: Blob | Blob[]): Promise<void> {
   try {
-    await idbStorage.setItem(key(id), await toDataUrl(blob));
+    const urls = await Promise.all((Array.isArray(clips) ? clips : [clips]).map(toDataUrl));
+    // One record per story: the clips' data URLs, one per line (a data URL has no line breaks).
+    await idbStorage.setItem(key(id), urls.join("\n"));
   } catch {
     /* storage full or blocked: the notes are saved, only the recording isn't */
   }
 }
 
-/** The story's recording as a playable URL, or null. */
-export async function loadVoiceAudio(id: string): Promise<string | null> {
+/** Keep one more clip after the story's recordings (Add to note). */
+export async function addVoiceAudio(id: string, blob: Blob): Promise<void> {
+  try {
+    const have = await loadVoiceAudio(id);
+    await idbStorage.setItem(key(id), [...have, await toDataUrl(blob)].join("\n"));
+  } catch {
+    /* storage full or blocked: the notes are saved, only the recording isn't */
+  }
+}
+
+/** The story's recordings as playable URLs, in order (none kept: empty). */
+export async function loadVoiceAudio(id: string): Promise<string[]> {
   try {
     const v = await idbStorage.getItem(key(id));
-    return typeof v === "string" && v.startsWith("data:") ? v : null;
+    return typeof v === "string" ? v.split("\n").filter((u) => u.startsWith("data:")) : [];
   } catch {
-    return null;
+    return [];
   }
 }
 

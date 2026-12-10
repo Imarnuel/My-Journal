@@ -7,7 +7,7 @@ import { patchKeptDraft } from "./newDraft";
 import { create } from "zustand";
 import { useStore } from "../../data/store";
 import { SETTINGS_DEFAULTS, setReadingPaused } from "../../data/settings";
-import { saveVoiceAudio } from "../../data/voiceAudio";
+import { addVoiceAudio, saveVoiceAudio } from "../../data/voiceAudio";
 import { readVoiceNote, type VoiceNoteFill, type VoiceNoteResult, type VoicePhase } from "../../lib/voiceNote";
 import type { Recording } from "../../lib/recorder";
 import type { VoiceContext } from "../../lib/voicePrompt";
@@ -117,18 +117,21 @@ function fillSavedEntry(id: Target, fill: VoiceNoteFill, rec?: Recording) {
     // A new story you stepped away from (story/newDraft.ts): its kept draft takes the note, same rules.
     patchKeptDraft(id, (d) => {
       const { patch, newKinds } = applyVoiceNote(d.story, fill, { statusByHand: d.statusByHand, accountAuto: d.accountAuto });
-      return { story: { ...d.story, ...patch }, kinds: { ...d.kinds, ...newKinds }, audio: rec?.blob ?? d.audio };
+      const keep = (st.settings.keepRecordings as boolean | undefined) ?? SETTINGS_DEFAULTS.keepRecordings;
+      const audio = rec && keep ? (d.story.voice ? [...d.audio, rec.blob] : [rec.blob]) : d.audio;
+      return { story: { ...d.story, ...patch }, kinds: { ...d.kinds, ...newKinds }, audio };
     });
     return;
   }
   const e = st.entries.find((x) => x.id === id);
   if (!e) return;
   const story = storyFromEntry(e, CANVAS_EXTRAS[e.id], useStoryExtras.getState().byId[e.id]);
+  const adding = story.voice;
   const { patch, newKinds } = applyVoiceNote(story, fill);
   const fresh = Object.entries(newKinds).filter(([t]) => !st.tags.some((x) => x.t.toLowerCase() === t.toLowerCase()));
   if (fresh.length) st.setTags([...st.tags, ...fresh.map(([t, k]) => ({ t, n: 1, k }))]);
   st.updateEntry(id, entryPatch(e, story, patch));
   if ("voiceLen" in patch) useStoryExtras.getState().set(id, { voiceLen: patch.voiceLen ?? undefined });
   const keep = (st.settings.keepRecordings as boolean | undefined) ?? SETTINGS_DEFAULTS.keepRecordings;
-  if (rec && keep) void saveVoiceAudio(id, rec.blob);
+  if (rec && keep) void (adding ? addVoiceAudio(id, rec.blob) : saveVoiceAudio(id, rec.blob));
 }
