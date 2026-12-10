@@ -629,3 +629,12 @@ html[data-input="kbd"] .kswap, html[data-input="kbd"] .kreveal { animation: none
 .app .kland { animation: kland 240ms var(--ease-out) backwards; }
 html[data-input="kbd"] .app .kland { animation: none; }
 @media (prefers-reduced-motion: reduce) { .app .kland { animation: kland-fade 160ms linear backwards; } }
+
+/* What you said (DESIGN.md › Voice note: edit what you said): Edit inside the box, top right, a small secondary
+   button so it reads over the words. It appears on hover or keyboard focus, like the chart tiles' actions; on touch
+   it is always there. */
+.ksaid { position: relative; }
+.app .ksaid-edit { position: absolute; top: 8px; right: 8px; opacity: 0; transition: opacity var(--d-fast) var(--ease-out); }
+@media (hover: hover) and (pointer: fine) { .ksaid:hover .ksaid-edit { opacity: 1; } }
+@media (hover: none) { .app .ksaid-edit { opacity: 1; } }
+.app .ksaid-edit:focus-visible { opacity: 1; }

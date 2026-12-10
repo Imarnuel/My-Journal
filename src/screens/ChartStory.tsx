@@ -1221,7 +1221,9 @@ function StoryScreen({ id }: { id: string | null }) {
                     </button>
                   </div>
                 ) : said ? (
-                  <div className="kreveal" style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                  // The Edit action sits inside the box, top right, shown on hover or keyboard focus (always on
+                  // touch), like the chart tiles' actions (DESIGN.md › Voice note: edit what you said).
+                  <div className="kreveal ksaid">
                     <p style={{ margin: 0, whiteSpace: "pre-line", fontSize: "14px", lineHeight: "20px", color: "var(--text-2)", padding: "12px", borderRadius: "var(--r-md)", background: "var(--surface-inset)", border: "1px solid var(--border-subtle)" }}>
                       {transcriptRuns(s.transcript).map((r, i) =>
                         r.mark ? (
@@ -1233,8 +1235,7 @@ function StoryScreen({ id }: { id: string | null }) {
                         ),
                       )}
                     </p>
-                    {/* Edit what you said: fix a word the note misheard. Saved as you type, like the notes. */}
-                    <button ref={saidEditBtn} type="button" className="btn btn-q kbtn-sm" aria-label="Edit what you said" onClick={() => setSaidEdit({ plain: plainTranscript(s.transcript), phrases: markedPhrases(s.transcript) })} style={{ alignSelf: "flex-end" }}>
+                    <button ref={saidEditBtn} type="button" className="btn btn-g kbtn-sm ksaid-edit" aria-label="Edit what you said" onClick={() => setSaidEdit({ plain: plainTranscript(s.transcript), phrases: markedPhrases(s.transcript) })}>
                       <PencilIcon />
                       Edit
                     </button>

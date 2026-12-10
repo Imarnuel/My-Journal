@@ -129,8 +129,10 @@ transcript and recording replaced the first ones. The owner chose (2026-12-10, "
 
 ## Voice note: edit what you said
 Why: the owner, 2026-12-10: "I should be able to edit what I said. I should have an edit action."
-- **Under What you said, an "Edit" button** (pencil, small quiet button, at the right). It turns the words into a
-  box like the note boxes, with the cursor in it, showing the words without their highlights. "Done" under it,
+- **"Edit" sits inside the box, top right, shown on hover** (the owner, 2026-12-10: "don't show edit until i
+  hover on the box, it should show inside the box, modern interaction"): a small secondary button with the
+  pencil, fading in on hover or keyboard focus, always there on touch, like the chart tiles' actions. It turns
+  the words into a box like the note boxes, with the cursor in it, showing the words without their highlights. "Done" under it,
   at the right, or Escape, goes back to the words, and focus returns to Edit.
 - **Saved as you type**, like the notes; no Save or Cancel. A saved story saves at once, a new one with Save
   story.
