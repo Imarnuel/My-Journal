@@ -54,7 +54,7 @@ import { useMenu, useToastAction } from "./useKit";
 import { StorySprite } from "./story/StorySprite";
 import { CANVAS_EXTRAS, captionOf, newStoryStart } from "./story/canvas";
 import { clearDraft, hasContent, keepDraft, keptDraft } from "./story/newDraft";
-import { MENU_W, MENU_W_SEARCH, MenuAction, MenuIcon } from "../components/primitives/MenuParts";
+import { MENU_W, MENU_W_SEARCH, MenuAction, MenuChip, MenuIcon } from "../components/primitives/MenuParts";
 import { PairList } from "./story/PairMenu";
 import { yourPairs } from "../lib/instruments";
 import { chartFill } from "../lib/chartFill";
@@ -1817,14 +1817,11 @@ function ChipField({ field, items, vocab, fresh, menu, onChange, onNew, toastA }
         <>
           <Closer onClose={menu.close} />
           <div id={ids.list} role="listbox" aria-label={`Matching ${w.group.toLowerCase()}`} className="kmenu" style={{ position: "absolute", zIndex: 6, top: "calc(100% + 6px)", padding: "4px", display: "flex", flexDirection: "column", gap: "2px", boxSizing: "border-box", ...UNDER_FIELD }}>
-            {/* The one menu layout (DESIGN.md › Menus: one layout): the kind's icon, the name cut with "…" when long. */}
+            {/* Each suggestion as the chip it becomes in the field (DESIGN.md › Menus: one layout), cut with "…" when long. */}
             {sugg.sug.map((o) => (
               <button key={o.t} type="button" role="option" aria-selected="false" onMouseDown={keepFocus} onClick={() => add(o.t)} className="kit-opt kmopt" title={o.t.length > 40 ? o.t : undefined}>
-                <span className="kmopt-ic">
-                  <MenuIcon name={field === "tag" ? "tag" : "mistake"} />
-                </span>
                 <span className="kmopt-text">
-                  <span className="kmopt-name">{o.t}</span>
+                  <MenuChip label={o.t} />
                 </span>
               </button>
             ))}

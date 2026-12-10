@@ -28,6 +28,8 @@ type Props = {
   /** Actions under the options, below a hairline ("Pick dates…"). */
   actions?: ReactNode;
   children?: ReactNode; // Pick dates fields under the actions
+  /** Options shown as chips, the way tags and mistakes look in their field. */
+  chips?: boolean;
   /** Placeholder of the search at the top ("Search pairs…"), for lists that grow (DESIGN.md › Menus with search). */
   search?: string;
 };
@@ -41,7 +43,7 @@ export function returnFocus(trigger: HTMLElement | null) {
 
 /** The filter buttons are 8px at the sides, tighter than a field's 12px, so the row reads as one quiet strip
  * (the owner, 2026-11-22: "reduce the horizontal padding on the filter inputs so it looks sleeker"). */
-export function FilterMenu({ name, icon, label, aria, active, open, onToggle, onClose, opts, width, align = "left", any, actions, children, search }: Props) {
+export function FilterMenu({ name, icon, label, aria, active, open, onToggle, onClose, opts, width, align = "left", any, actions, children, search, chips }: Props) {
   const ref = useRef<HTMLButtonElement>(null);
   const [q, setQ] = useState("");
   useEffect(() => {
@@ -79,7 +81,7 @@ export function FilterMenu({ name, icon, label, aria, active, open, onToggle, on
             {search && !shown.length ? <NoMatches /> : null}
             <div role="listbox" aria-label={name} style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
               {shown.map((o) => (
-                <MenuRow key={o.label} label={o.label} icon={o.icon} count={o.count} sel={o.sel} dim={o.dim} onPick={o.pick} />
+                <MenuRow key={o.label} label={o.label} icon={o.icon} count={o.count} sel={o.sel} dim={o.dim} onPick={o.pick} chip={chips} />
               ))}
             </div>
             {actions ? (

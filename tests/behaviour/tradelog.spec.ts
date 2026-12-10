@@ -279,6 +279,17 @@ test("menus: \"1 selected · Clear\" once something is picked; Clear goes back t
   await expect(count(page)).toHaveText("135 entries");
 });
 
+test("menus: tags and mistakes show as the chips they are in their field (the owner, 2026-12-10)", async ({ page }) => {
+  await page.goto("/log");
+  for (const name of ["Tags: Any tag", "Mistakes: Any mistake"]) {
+    await page.getByRole("button", { name }).click();
+    const opt = page.locator('.kmenu [role="option"]').first();
+    await expect(opt.locator(".pill")).toHaveCount(1);
+    await expect(opt.locator(".kmopt-ic")).toHaveCount(0);
+    await page.keyboard.press("Escape");
+  }
+});
+
 test("menus: a long name stays on one line, cut with …, and shows in full as a tooltip", async ({ page }) => {
   await page.goto("/new");
   await page.evaluate(async () => {

@@ -764,8 +764,12 @@ the Pair menu and the Settings and Accounts choice menus.
   name's line.
 - **Icons where they mean something** (Lucide, 16px, stroke 1.8, `--text-2`): Status `circle-check` (Taken),
   `activity` (Running), `eye` (Watched), `circle-slash` (Not filled), `chart-candlestick` (Analysis); Direction
-  `trending-up` / `trending-down`; the book for setups, the card for accounts, the tag for tags, the warning
-  triangle for mistakes, the emoji for Headspace. Pairs, dates, sort and the Settings choices stay plain.
+  `trending-up` / `trending-down`; the book for setups, the card for accounts, the emoji for Headspace. Pairs,
+  dates, sort and the Settings choices stay plain.
+- **Tags and mistakes show as their chip**, exactly as in their field (`.pill`: 22px, 12px 500, the inset fill and
+  hairline), with no icon, in the story's suggestions and the Trade log's Tags and Mistakes filters (the owner,
+  2026-12-10: "have the tags in the dropdown just the way they appear in the input", "and mistakes"). A long one is
+  cut with "…" inside its chip.
 - **Lined up**: the menu's 4px padding and the rows' 12px put every option icon and the search icon 16px in, every
   name and the search placeholder 40px in (names without an icon start at 16px).
 - **"Any …" is the line above the options** in a filter: "Any setup · 135" (12px, 500, `--text-3`, the count with

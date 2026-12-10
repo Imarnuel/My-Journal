@@ -21,7 +21,7 @@ function Svg({ children }: { children: ReactNode }) {
   );
 }
 
-export type MenuIconName = "Taken" | "Running" | "Watched" | "Not filled" | "Analysis" | "Long" | "Short" | "setup" | "tag" | "mistake" | "account" | "calendar" | "plus";
+export type MenuIconName = "Taken" | "Running" | "Watched" | "Not filled" | "Analysis" | "Long" | "Short" | "setup" | "account" | "calendar" | "plus";
 
 /** Lucide, 16px, stroke 1.8 (design-tokens/icons/ICONS.md; DESIGN.md › Menus: one layout lists the new ones). */
 export function MenuIcon({ name }: { name: MenuIconName }) {
@@ -85,21 +85,6 @@ export function MenuIcon({ name }: { name: MenuIconName }) {
           <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
         </Svg>
       );
-    case "tag":
-      return (
-        <Svg>
-          <path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z" />
-          <circle cx="7.5" cy="7.5" r=".5" fill="currentColor" />
-        </Svg>
-      );
-    case "mistake": // triangle-alert, as the Mistakes filter
-      return (
-        <Svg>
-          <path d="m21.7 18-8-14a2 2 0 0 0-3.5 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3" />
-          <path d="M12 9v4" />
-          <path d="M12 17h.01" />
-        </Svg>
-      );
     case "account": // credit-card
       return (
         <Svg>
@@ -132,6 +117,18 @@ function CheckMark() {
   );
 }
 
+/** A tag or mistake in a menu, drawn as the chip it is in its field (the owner, 2026-12-10: "have the tags in the
+ * dropdown just the way they appear in the input"). A long one is cut with "…" inside the chip. */
+export function MenuChip({ label, dim }: { label: string; dim?: boolean }) {
+  return (
+    <span className="pill kmopt-chip">
+      <span className="kmopt-name" data-dim={dim ? "" : undefined}>
+        {label}
+      </span>
+    </span>
+  );
+}
+
 /** A long name is cut with "…": its full name shows as a tooltip, only when it is cut. */
 function titleIfCut(e: MouseEvent<HTMLElement>, label: string) {
   const name = e.currentTarget.querySelector<HTMLElement>(".kmopt-name");
@@ -152,10 +149,12 @@ export type MenuRowProps = {
   onFocus?: (el: HTMLElement) => void;
   /** Extra text after the name, muted (the Pair menu's full names). */
   aside?: string;
+  /** Shown as its chip, the way it looks in its field (tags and mistakes). */
+  chip?: boolean;
 };
 
 /** One option: icon, name (and hint), count, check. */
-export function MenuRow({ label, hint, icon, count, sel, dim, onPick, onFocus, aside }: MenuRowProps) {
+export function MenuRow({ label, hint, icon, count, sel, dim, onPick, onFocus, aside, chip }: MenuRowProps) {
   return (
     <button
       type="button"
@@ -169,9 +168,11 @@ export function MenuRow({ label, hint, icon, count, sel, dim, onPick, onFocus, a
     >
       {icon ? <span className="kmopt-ic">{icon}</span> : null}
       <span className="kmopt-text">
-        <span className="kmopt-name" data-dim={dim ? "" : undefined}>
-          {label}
-        </span>
+        {chip ? <MenuChip label={label} dim={dim} /> : (
+          <span className="kmopt-name" data-dim={dim ? "" : undefined}>
+            {label}
+          </span>
+        )}
         {hint ? <span className="kmopt-hint">{hint}</span> : null}
       </span>
       {aside ? <span className="kmopt-aside">{aside}</span> : null}

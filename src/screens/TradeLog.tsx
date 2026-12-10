@@ -123,11 +123,11 @@ export function TradeLog() {
     menu.close();
   };
 
-  const FILTERS: { k: FilterKey; name: string; icon: ReactNode; width: number; all: string; values: string[]; search?: string; opt?: (v: string) => ReactNode }[] = [
+  const FILTERS: { k: FilterKey; name: string; icon: ReactNode; width: number; all: string; values: string[]; search?: string; opt?: (v: string) => ReactNode; chips?: boolean }[] = [
     { k: "pair", name: "Pair", icon: <IcPair />, width: MENU_W_SEARCH, all: "Any pair", values: valuesBy(entries, pairsOf), search: "Search pairs…" },
     { k: "setup", name: "Setup", icon: <IcBook />, width: MENU_W_SEARCH, all: "Any setup", values: valuesBy(entries, (e) => [setupOf(e)]), search: "Search setups…", opt: () => <MenuIcon name="setup" /> },
-    { k: "tag", name: "Tags", icon: <IcTag />, width: MENU_W_SEARCH, all: "Any tag", values: valuesBy(entries, (e) => e.tags), search: "Search tags…", opt: () => <MenuIcon name="tag" /> },
-    { k: "mistake", name: "Mistakes", icon: <IcMistake />, width: MENU_W_SEARCH, all: "Any mistake", values: valuesBy(entries, (e) => e.mistakes), search: "Search mistakes…", opt: () => <MenuIcon name="mistake" /> },
+    { k: "tag", name: "Tags", icon: <IcTag />, width: MENU_W_SEARCH, all: "Any tag", values: valuesBy(entries, (e) => e.tags), search: "Search tags…", chips: true },
+    { k: "mistake", name: "Mistakes", icon: <IcMistake />, width: MENU_W_SEARCH, all: "Any mistake", values: valuesBy(entries, (e) => e.mistakes), search: "Search mistakes…", chips: true },
     { k: "dir", name: "Direction", icon: <IcDir />, width: MENU_W, all: "Long and short", values: [...DIRS], opt: (v) => <MenuIcon name={v as "Long" | "Short"} /> },
     { k: "status", name: "Status", icon: <IcStatus />, width: MENU_W, all: "Any status", values: STATUSES, opt: (v) => <MenuIcon name={v as Status} /> },
   ];
@@ -280,6 +280,7 @@ export function TradeLog() {
                     any={anyLine(x.k, x.all)}
                     width={x.width}
                     search={x.search}
+                    chips={x.chips}
                   />
                 );
               })}
