@@ -252,22 +252,22 @@ html.theme-fade, html.theme-fade *, html.theme-fade *::before, html.theme-fade *
 .app .kacct > svg { color: var(--text-2); flex: none; }
 @media (hover: hover) and (pointer: fine) { .app .kacct:hover { background: var(--surface-hover); } }
 /* Trade log rows, your words first (DESIGN.md › Trade log rows): text, one chart, "+N charts", the actions. */
-.kjrow { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr) 128px 72px auto; align-items: center; gap: 24px; padding: 16px 24px; border-top: 1px solid var(--border-subtle); }
-.kjrow-text { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.kjrow { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr) 128px 72px auto; align-items: center; gap: 24px; padding: 24px; border-top: 1px solid var(--border-subtle); }
+.kjrow-text { min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .kjrow-words { font-size: 12px; line-height: 16px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kjrow-meta { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 12px; line-height: 16px; color: var(--text-3); white-space: nowrap; }
 .kjrow-one { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.kjrow-tagline { color: var(--text-2); margin-top: 4px; } /* 8px above the tags: their own line (the owner, 2026-12-10: "choked") */
+.kjrow-tagline { color: var(--text-2); } /* 8px like every line in the row (the owner, 2026-12-11: "the space is too much … between the date and the tags") */
 /* Trade log row details (DESIGN.md › Trade log rows): each detail with its icon where it has one, a quiet dot
-   between them, one line cut with an ellipsis. Tags as quiet filled chips: 20px, inset fill with a hairline, 12px
-   text, 4px apart, on one line; the ones that don't fit are cut at the row's edge. */
+   between them (12px each side), one line cut with an ellipsis. Tags as quiet filled chips: 20px, inset fill, 12px
+   text, 8px apart, on one line; the ones that don't fit are cut at the row's edge. */
 .kjrow-fact { white-space: nowrap; }
-.kjrow-sep { margin: 0 8px; color: var(--text-3); opacity: 0.6; }
+.kjrow-sep { margin: 0 12px; color: var(--text-3); opacity: 0.6; }
 .kjrow-ic { display: inline-flex; vertical-align: -2px; margin-right: 4px; }
-.kjrow-tags { flex: 1; display: flex; gap: 4px; min-width: 0; overflow: hidden;
+.kjrow-tags { flex: 1; display: flex; gap: 8px; min-width: 0; overflow: hidden;
   -webkit-mask-image: linear-gradient(90deg, black calc(100% - 24px), transparent); mask-image: linear-gradient(90deg, black calc(100% - 24px), transparent); }
 .kjrow-tag { flex: none; display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: var(--r-xs); corner-shape: squircle;
-  background: var(--surface-inset); box-shadow: inset 0 0 0 1px var(--border-subtle); color: var(--text-2); white-space: nowrap; }
+  background: var(--surface-inset); color: var(--text-2); white-space: nowrap; } /* no outline: the fill alone (2026-12-10) */
 .kjrow-chart { width: 128px; }
 .kjrow-more { font-size: 12px; line-height: 16px; color: var(--text-3); }
 .kjrow-act { display: flex; justify-content: flex-end; align-items: center; gap: 8px; min-width: 170px; }
@@ -638,7 +638,7 @@ html[data-input="kbd"] .kswap, html[data-input="kbd"] .kreveal { animation: none
      wrap leaves them. */
   .trow-act { flex: 1 1 100% !important; min-width: 0 !important; }
   /* A row on a phone: text, a small chart, and the actions stacked in a narrow column; "Add a note" is its mic. */
-  .kjrow { grid-template-columns: minmax(0, 1fr) 88px 32px; gap: 8px 12px; padding: 12px 16px; }
+  .kjrow { grid-template-columns: minmax(0, 1fr) 88px 32px; gap: 8px 12px; padding: 16px; }
   .kjrow-chart { width: 88px; }
   .kjrow-more { display: none; }
   .kjrow-act { flex-direction: column; gap: 4px; min-width: 0; }

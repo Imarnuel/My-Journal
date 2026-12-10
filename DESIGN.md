@@ -658,17 +658,19 @@ research into journaling apps, "build it". References:
   `--text-2`; it was 14px, the owner, 2026-12-10: "make it 12px"); **one quiet line** at 12px in `--text-3`: date, setup, account, MT5 number, anything unusual, with
   faint dots between; **your tags** on their own line, only when there are tags. (Tags were transparent pills for a
   day; the owner had them reverted, 2026-11-29: they read like the Long / Short chip beside the pair.)
-- **Room to breathe** (the owner, 2026-12-10, on the rows: "HERE LOOKS CHOKED"): 16px above and below each row
-  (was 12px; 12px on a phone), and 8px above the tags so they read as their own line; the pair line and the
-  details line stay 4px apart, as one unit.
+- **Room to breathe** (the owner, 2026-12-10, on the rows: "HERE LOOKS CHOKED", then "stil choked", and "the space
+  is too much … between the date and the tags"): 24px above and below each row (16px on a phone), and one even
+  8px between its lines: the pair line, the details, the tags. Air goes around the row, not inside it, so each row
+  reads as one unit. The quiet dots between details get 12px each side, tags sit 8px apart, and the tag chips are
+  the fill alone, no outline.
 - **Each detail says what it is** (the owner, 2026-12-10: "watched", the setup and the account "can't be recognized
   for their role"; from three mocks, "A is better"):
   - **The status takes the result's place** beside the direction chip, at the result's size in `--text-2`:
     Running, Watched, Not filled, Before trading. A trade has a result or a status, never both.
   - **The setup and the account carry the Details icons** (book, card; 14px filled, `--text-3`), named for screen
     readers ("Setup:", "Account:") and as a tooltip.
-  - **Tags are quiet filled chips**: 20px tall, 8px side padding, `--r-xs`, `--surface-inset` with a 1px
-    `--border-subtle` inset line, 12px in `--text-2`, 4px apart, one line; a tag that doesn't fit fades at the
+  - **Tags are quiet filled chips**: 20px tall, 8px side padding, `--r-xs`, `--surface-inset` fill and no
+    outline (2026-12-11), 12px in `--text-2`, 8px apart, one line; a tag that doesn't fit fades at the
     row's edge. Filled and borderless-looking, so they don't read as the outlined Long / Short chip.
   - **On a phone** the details line wraps a whole fact at a time, with 12px between facts in place of the dots.
 - **The usual is left unsaid**: no "Taken" (the other statuses show), no "Unsorted"; the
