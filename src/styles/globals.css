@@ -439,6 +439,32 @@ html[data-grabbing], html[data-grabbing] * { cursor: grabbing !important; }
 /* Search inside a menu: the cursor always sits there, so the row shows no ring of its own (MenuSearch.tsx). */
 .app .kmsearch input:focus-visible { outline: none !important; box-shadow: none !important; }
 
+/* Menus: one layout (DESIGN.md › Menus: one layout; MenuParts.tsx). Every option: icon, name, count, check, the
+   check column always kept free. Names stay on one line and are cut with "…" (the full name as a tooltip). The
+   menu's 4px padding puts the option icons and the search icon 16px in, the names and the placeholder at 40px. */
+.app .kmopt { font: inherit; display: flex; align-items: center; gap: 8px; width: 100%; box-sizing: border-box; padding: 0 12px;
+  border: 0; background: transparent; color: var(--text-1); text-align: left; text-decoration: none; cursor: pointer; }
+.app .kmopt[data-sel] { background: var(--surface-pressed); }
+.app .kmopt-2 { align-items: flex-start; padding-top: 8px; padding-bottom: 8px; }
+.app .kmopt-2 .kmopt-ic, .app .kmopt-2 .kmopt-check { margin-top: 2px; }
+.kmopt-ic { flex: none; display: flex; color: var(--text-2); }
+.kmopt-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.kmopt-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 20px; }
+.kmopt-name[data-dim] { color: var(--text-disabled); }
+.kmopt-hint { font-size: 12px; line-height: 16px; color: var(--text-3); }
+.kmopt-aside, .kmopt-count { flex: none; font-size: 12px; line-height: 16px; color: var(--text-3); }
+.kmopt-check { flex: none; display: flex; width: 16px; color: var(--text-1); }
+.app .kmact { color: var(--text-2); }
+.kpairs-list .kmopt { flex: none; }
+.kmhead { display: flex; align-items: center; gap: 4px; min-height: 28px; padding: 4px 12px 0; font-size: 12px; line-height: 16px;
+  font-weight: 500; color: var(--text-3); }
+.app .kmclear { font: inherit; font-size: 12px; font-weight: 500; color: var(--text-2); background: transparent; border: 0;
+  min-height: 24px; padding: 0 4px; margin: 0 -4px; border-radius: var(--r-sm); corner-shape: squircle; cursor: pointer; }
+.app .kmclear:hover { color: var(--text-1); background: var(--surface-hover); }
+.kmdiv { flex: none; height: 1px; background: var(--border-subtle); margin: 4px -4px; }
+/* A long choice on its button is cut too, so a filter or a fact never grows past its place. */
+.kfilter-label { max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 /* Continuous corners (DESIGN.md › Corners): every corner on the radius scale is drawn with Apple's continuous
    curve where the browser supports it (corner-shape), at the same sizes; elsewhere it stays a round corner.
    Inline styles that use a scale token get it here; stylesheet rules set it next to their border-radius.

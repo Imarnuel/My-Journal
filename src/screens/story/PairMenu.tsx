@@ -4,12 +4,9 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { MenuSearch } from "../../components/primitives/MenuSearch";
 import { pairResults, tidyPair } from "../../lib/instruments";
-import { Check, menuBox } from "./parts";
+import { menuBox } from "./parts";
+import { MenuRow } from "../../components/primitives/MenuParts";
 
-const rowStyle: CSSProperties = {
-  font: "inherit", fontSize: "14px", textAlign: "left", display: "flex", alignItems: "center", gap: "8px", color: "var(--text-1)",
-  border: 0, borderRadius: "var(--r-md)", padding: "0 12px", minHeight: "34px", cursor: "pointer", width: "100%", flex: "none",
-};
 
 export function PairList({ value, yours, onPick, style }: { value: string | null; yours: string[]; onPick: (t: string) => void; style?: CSSProperties }) {
   const [q, setQ] = useState("");
@@ -37,21 +34,16 @@ export function PairList({ value, yours, onPick, style }: { value: string | null
                 {s.label}
               </div>
             ) : null}
-            {s.rows.map((r) => {
-              const sel = r.t === value;
-              return (
-                <button key={r.t} type="button" role="option" aria-selected={sel ? "true" : "false"} className="kit-opt" onClick={() => onPick(r.t)} onFocus={(e) => show(e.currentTarget)} style={{ ...rowStyle, background: sel ? "var(--surface-pressed)" : "transparent" }}>
-                  <span style={{ flex: 1, minWidth: 0 }}>{r.t}</span>
-                  {r.name ? <span style={{ fontSize: "12px", lineHeight: "16px", color: "var(--text-3)" }}>{r.name}</span> : null}
-                  {sel ? <Check /> : null}
-                </button>
-              );
-            })}
+            {s.rows.map((r) => (
+              <MenuRow key={r.t} label={r.t} aside={r.name || undefined} sel={r.t === value} onPick={() => onPick(r.t)} onFocus={show} />
+            ))}
           </div>
         ))}
         {res.use ? (
-          <button type="button" role="option" aria-selected="false" className="kit-opt" onClick={() => onPick(tidyPair(res.use!))} onFocus={(e) => show(e.currentTarget)} style={{ ...rowStyle, background: "transparent", color: "var(--text-2)" }}>
-            {`Use “${res.use}”`}
+          <button type="button" role="option" aria-selected="false" className="kit-opt kmopt kmact" onClick={() => onPick(tidyPair(res.use!))} onFocus={(e) => show(e.currentTarget)} style={{ flex: "none" }}>
+            <span className="kmopt-text">
+              <span className="kmopt-name">{`Use “${res.use}”`}</span>
+            </span>
           </button>
         ) : null}
       </div>

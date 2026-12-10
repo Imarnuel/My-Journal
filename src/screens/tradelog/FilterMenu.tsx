@@ -3,9 +3,13 @@
 // Markup from prototype/Main.dc.html.
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { matches, MenuSearch, NoMatches } from "../../components/primitives/MenuSearch";
-import { IcCheck, IcChev } from "./icons";
+import { MenuDivider, MenuHeader, MenuRow } from "../../components/primitives/MenuParts";
+import { IcChev } from "./icons";
 
-export type Opt = { label: string; count: string; dim: boolean; sel: boolean; pick: () => void };
+export type Opt = { label: string; count: string; dim: boolean; sel: boolean; pick: () => void; icon?: ReactNode };
+
+/** The "Any …" line above the options (DESIGN.md › Menus: one layout). */
+export type AnyLine = { label: string; count: string; picked: boolean; clear: () => void };
 
 type Props = {
   name: string; // "Date", "Pair", ...
@@ -19,7 +23,11 @@ type Props = {
   opts: Opt[];
   width: number;
   align?: "left" | "right";
-  children?: ReactNode; // Pick dates fields under the options
+  /** "Any setup · 135", or "1 selected · Clear" once something is picked. */
+  any?: AnyLine;
+  /** Actions under the options, below a hairline ("Pick dates…"). */
+  actions?: ReactNode;
+  children?: ReactNode; // Pick dates fields under the actions
   /** Placeholder of the search at the top ("Search pairs…"), for lists that grow (DESIGN.md › Menus with search). */
   search?: string;
 };
@@ -33,7 +41,7 @@ export function returnFocus(trigger: HTMLElement | null) {
 
 /** The filter buttons are 8px at the sides, tighter than a field's 12px, so the row reads as one quiet strip
  * (the owner, 2026-11-22: "reduce the horizontal padding on the filter inputs so it looks sleeker"). */
-export function FilterMenu({ name, icon, label, aria, active, open, onToggle, onClose, opts, width, align = "left", children, search }: Props) {
+export function FilterMenu({ name, icon, label, aria, active, open, onToggle, onClose, opts, width, align = "left", any, actions, children, search }: Props) {
   const ref = useRef<HTMLButtonElement>(null);
   const [q, setQ] = useState("");
   useEffect(() => {
@@ -53,7 +61,7 @@ export function FilterMenu({ name, icon, label, aria, active, open, onToggle, on
         style={{ font: "inherit", display: "inline-flex", alignItems: "center", gap: "8px", fontSize: "14px", color: "var(--text-1)", background: active || open ? "var(--surface-pressed)" : "transparent", border: `1px solid ${active ? "var(--border-strong)" : "var(--border)"}`, borderRadius: "var(--r-md)", padding: "0 8px", minHeight: "32px", cursor: "pointer", position: "relative", zIndex: 5 }}
       >
         <span style={{ color: "var(--text-2)", display: "flex" }}>{icon}</span>
-        {label}
+        <span className="kfilter-label">{label}</span>
         <span style={{ color: "var(--text-3)", display: "flex" }}>
           <IcChev />
         </span>
@@ -64,30 +72,22 @@ export function FilterMenu({ name, icon, label, aria, active, open, onToggle, on
           <div
             className="kmenu"
             onClick={() => returnFocus(ref.current)}
-            style={{ position: "absolute", zIndex: 6, top: "calc(100% + 6px)", padding: "8px", display: "flex", flexDirection: "column", gap: "2px", boxSizing: "border-box", [align]: 0, width: `${width}px`, transformOrigin: align === "right" ? "top right" : "top left" }}
+            style={{ position: "absolute", zIndex: 6, top: "calc(100% + 6px)", padding: "4px", display: "flex", flexDirection: "column", gap: "2px", boxSizing: "border-box", [align]: 0, width: `${width}px`, transformOrigin: align === "right" ? "top right" : "top left" }}
           >
-            {search ? <MenuSearch value={q} onChange={setQ} placeholder={search} onEnter={() => shown[0]?.pick()} /> : null}
+            {search ? <MenuSearch value={q} onChange={setQ} placeholder={search} onEnter={() => shown[0]?.pick()} inset={4} /> : null}
+            {any ? <MenuHeader any={any.label} count={any.count} picked={any.picked} onClear={any.clear} /> : null}
             {search && !shown.length ? <NoMatches /> : null}
             <div role="listbox" aria-label={name} style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-            {shown.map((o) => (
-              <button
-                key={o.label}
-                type="button"
-                role="option"
-                aria-selected={o.sel ? "true" : "false"}
-                onClick={o.pick}
-                className="kit-opt"
-                style={{ font: "inherit", fontSize: "14px", textAlign: "left", display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px", color: "var(--text-1)", border: 0, borderRadius: "var(--r-md)", padding: "0 12px", minHeight: "32px", cursor: "pointer", width: "100%", background: o.sel ? "var(--surface-pressed)" : "transparent" }}
-              >
-                <span style={{ color: o.dim ? "var(--text-disabled)" : "var(--text-1)" }}>{o.label}</span>
-                <span style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                  <span style={{ color: "var(--text-3)", fontSize: "12px", lineHeight: "16px" }}>{o.count}</span>
-                  {/* The check has its own 16px slot on every row, so the counts line up (first ui-polish audit). */}
-                  <span style={{ color: "var(--text-1)", display: "flex", width: "16px", flex: "none" }}>{o.sel ? <IcCheck /> : null}</span>
-                </span>
-              </button>
-            ))}
+              {shown.map((o) => (
+                <MenuRow key={o.label} label={o.label} icon={o.icon} count={o.count} sel={o.sel} dim={o.dim} onPick={o.pick} />
+              ))}
             </div>
+            {actions ? (
+              <>
+                <MenuDivider />
+                {actions}
+              </>
+            ) : null}
             {children}
           </div>
         </>

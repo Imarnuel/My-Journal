@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Icon } from "./Icon";
 import { matches, MenuSearch, NoMatches, SEARCH_FROM } from "./MenuSearch";
+import { MenuRow } from "./MenuParts";
 
 export type ChoiceSelectProps = {
   /** Accessible name of the field, e.g. "Review day". */
@@ -56,32 +57,14 @@ export function ChoiceSelect({ name, triggerName, value, options, open, onToggle
             role={searchable ? undefined : "listbox"}
             aria-label={searchable ? undefined : triggerName ?? name}
             className="kmenu"
-            style={{ position: "absolute", zIndex: 6, top: "calc(100% + 6px)", padding: "8px", display: "flex", flexDirection: "column", gap: "2px", boxSizing: "border-box", [align]: 0, width: `${width}px`, transformOrigin: align === "right" ? "top right" : "top left" }}
+            style={{ position: "absolute", zIndex: 6, top: "calc(100% + 6px)", padding: "4px", display: "flex", flexDirection: "column", gap: "2px", boxSizing: "border-box", [align]: 0, width: `${width}px`, transformOrigin: align === "right" ? "top right" : "top left" }}
           >
-            {searchable ? <MenuSearch value={q} onChange={setQ} placeholder="Search…" onEnter={() => shown[0] && onPick(shown[0])} /> : null}
+            {searchable ? <MenuSearch value={q} onChange={setQ} placeholder="Search…" onEnter={() => shown[0] && onPick(shown[0])} inset={4} /> : null}
             {searchable && !shown.length ? <NoMatches /> : null}
             <div role={searchable ? "listbox" : undefined} aria-label={searchable ? triggerName ?? name : undefined} style={{ display: "contents" }}>
-            {shown.map((o) => {
-              const sel = o === value;
-              return (
-                <button
-                  key={o}
-                  type="button"
-                  role="option"
-                  aria-selected={sel ? "true" : "false"}
-                  onClick={() => onPick(o)}
-                  className="kit-opt"
-                  style={{ font: "inherit", fontSize: "14px", textAlign: "left", display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px", color: "var(--text-1)", border: 0, borderRadius: "var(--r-md)", padding: "0 12px", minHeight: "32px", cursor: "pointer", width: "100%", background: sel ? "var(--surface-pressed)" : "transparent" }}
-                >
-                  <span>{o}</span>
-                  {sel ? (
-                    <span style={{ display: "flex" }}>
-                      <Icon name="check" />
-                    </span>
-                  ) : null}
-                </button>
-              );
-            })}
+            {shown.map((o) => (
+              <MenuRow key={o} label={o} sel={o === value} onPick={() => onPick(o)} />
+            ))}
             </div>
           </div>
         </>

@@ -95,3 +95,5 @@ then look at every regenerated image against the handoff screenshot before commi
 | `light/` and `dark/` 06-NewStoryTyped, 07-Story; `chrome/` story-top | Re-record is now "Add to note" (DESIGN.md › Voice note: Add to note); only the label changed | 2026-12-10 |
 | `light/` and `dark/` 03-Main; `states/` 07 to 12, 14 | Trade log rows, each detail says what it is (DESIGN.md › Trade log rows: calm rows): the status in the result's place, setup and account with their icons, tags as quiet filled chips (the owner: "A is better") | 2026-12-10 |
 | `light/` and `dark/` 03-Main; `states/` 07 to 12, 14 | An analysis row's plan at 12px, not 14px (the owner: "make it 12px"; DESIGN.md › Trade log rows: calm rows) | 2026-12-10 |
+| `light/` and `dark/` 04-MainCal; `states/` 07, 08, 09, 15 | Menus: one layout (DESIGN.md › Menus: one layout): icon, name, count, check column; "Any …" as the line above; actions below a hairline; 8px row highlights | 2026-12-10 |
+| `states/` 18, 20, 21, 24 | "Add to note" in place of "Re-record" (missed on 2026-12-10's rename, under the diff limit); nothing else changed | 2026-12-10 |

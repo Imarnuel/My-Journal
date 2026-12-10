@@ -743,6 +743,43 @@ Why: the owner, 2026-11-29: "when I save a log, let it go back to trade log". Sa
 it and opens the Trade log, with the toast "<pair> saved to your trade log". Charts or a voice note still being
 read carry on and fill the saved story there (as when you leave mid-reading). Was: the saved story opened.
 
+## Menus: one layout
+Why: the owner, 2026-12-10: the dropdowns for the filters and the trade details "don't look quite professional;
+alignment, spacing, and presentation", "check mobbin for inspiration"; then "you've not fixed the dropdown menus"
+as the go-ahead, and "take into account a long label in the dropdown". References:
+[Linear's status filter](https://mobbin.com/screens/d1d26f7d-e1e5-490f-ab4f-c96dd12854c1) (an icon on every option,
+counts muted and right-aligned, search inline at the top), [Qatalog](https://mobbin.com/screens/a260adc7-8b64-4500-ad1f-d3a2cc1ba673)
+("1 selected · Clear" in place of an "Any" option, the check in a column kept free),
+[Tana](https://mobbin.com/screens/7169e4f9-157e-405c-bcc8-9b46d30d4530) and
+[Lightfield](https://mobbin.com/screens/70d72f23-f5a2-4a32-915f-8369c5bc42fb) (compact pickers, icon and check),
+[ClickUp](https://mobbin.com/screens/e9639493-e0a6-46c9-93d1-d3189cbdc3c7) (groups under headings),
+[Wrike](https://mobbin.com/screens/6a29aad8-30d0-4872-9e10-52df0cf8f4d9) and
+[Productboard](https://mobbin.com/screens/e9250086-6a75-407b-b6f0-4386579fb594) (actions below a hairline).
+Source: `src/components/primitives/MenuParts.tsx`, `.kmopt` and friends in `globals.css`; used by the Trade log
+filters and Sort, the Dashboard period, the story's facts line and Details menus, the tag and mistake suggestions,
+the Pair menu and the Settings and Accounts choice menus.
+- **Every option has the same columns**: an icon where it means something, the name, a muted 12px count where the
+  menu counts, and a 16px check column that is always kept free, so nothing shifts when an option is picked.
+  Options with a description (Status) keep it under the name at 12px in `--text-3`; the icon and check sit on the
+  name's line.
+- **Icons where they mean something** (Lucide, 16px, stroke 1.8, `--text-2`): Status `circle-check` (Taken),
+  `activity` (Running), `eye` (Watched), `circle-slash` (Not filled), `chart-candlestick` (Analysis); Direction
+  `trending-up` / `trending-down`; the book for setups, the card for accounts, the tag for tags, the warning
+  triangle for mistakes, the emoji for Headspace. Pairs, dates, sort and the Settings choices stay plain.
+- **Lined up**: the menu's 4px padding and the rows' 12px put every option icon and the search icon 16px in, every
+  name and the search placeholder 40px in (names without an icon start at 16px).
+- **"Any …" is the line above the options** in a filter: "Any setup · 135" (12px, 500, `--text-3`, the count with
+  the other filters applied) while nothing is picked; "1 selected · Clear" once something is. Clear goes back to
+  any and closes the menu. The Date filter's is "All time · N". Menus that are a choice, not a filter (the facts
+  line, Details, Sort, the Dashboard period), have no such line.
+- **Actions sit below a hairline** (`--border-subtle`, the menu's full width), each with its icon, in `--text-2`:
+  New setup and New account (plus), Pick dates… (calendar), Add "…" as a new tag (plus).
+- **Rows**: 34px, highlights at `--r-sm` (8px; menu rows were `--r-md`), the selected row `--surface-pressed` with
+  its check. Widths: 240px for short fixed lists, 264px for lists with a search (the Pair menu stays 280px).
+- **A long name stays on one line**, cut with "…", so every row keeps its 34px and the count and check never move;
+  hovering a cut name shows it in full as a tooltip (a name that fits shows none), and screen readers read it in
+  full. A long choice on a filter button is cut at 160px the same way.
+
 ## Menus with search
 Why: the owner, 2026-11-29, showing Amie's event picker: "can we use this search inside dropdown style for our
 dropdowns. e.g filter dropdowns". Reference: [Amie](https://mobbin.com/screens/848097d4-634e-4c01-9912-9961fa84f560)

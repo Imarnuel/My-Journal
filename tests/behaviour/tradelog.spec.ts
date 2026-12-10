@@ -60,7 +60,10 @@ test("state 07: Date filter open, counts beside every option", async ({ page }, 
   await page.goto("/log");
   await page.getByRole("button", { name: "Date: All time" }).click();
   const menu = page.getByRole("listbox", { name: "Date" });
-  await expect(menu.getByRole("option")).toHaveText([/All time\s*135/, /This week\s*6/, /Last week\s*15/, /This month\s*35/, /Last 3 months\s*81/, /Pick dates/]);
+  // "All time" is the line above the options; Pick dates is the action under them (DESIGN.md › Menus: one layout).
+  await expect(page.locator(".kmhead")).toHaveText("All time·135");
+  await expect(menu.getByRole("option")).toHaveText([/This week\s*6/, /Last week\s*15/, /This month\s*35/, /Last 3 months\s*81/]);
+  await expect(page.locator(".kmenu").getByRole("button", { name: "Pick dates…" })).toBeVisible();
   await diffViewport(page, "states/07-tradelog-date-filter-open.png", info);
 });
 
@@ -68,7 +71,7 @@ test("state 08: Pick dates shows From and To, Apply sets the range", async ({ pa
   await page.goto("/log");
   await page.getByRole("button", { name: "Date: All time" }).click();
   // A real pointer click: Playwright's own scroll-into-view misreads options inside the sticky toolbar.
-  const box = (await page.getByRole("option", { name: /Pick dates/ }).boundingBox())!;
+  const box = (await page.getByRole("button", { name: "Pick dates…" }).boundingBox())!;
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await expect(page.getByLabel("From", { exact: true })).toHaveValue("2026-11-01");
   await expect(page.getByLabel("To", { exact: true })).toHaveValue("2026-11-16");
@@ -154,13 +157,13 @@ test("filters: choosing sets the value, counts follow the other filters, zero op
   // Status counts are computed with the Setup filter applied and add up to the entry count.
   await page.getByRole("button", { name: "Status: Any status" }).click();
   const opts = page.getByRole("listbox", { name: "Status" }).getByRole("option");
-  await expect(opts.first()).toContainText(String(n));
-  const nums = await opts.locator(":scope > span:last-child > span:first-child").allTextContents();
-  expect(nums.slice(1).map(Number).reduce((a, b) => a + b, 0)).toBe(n);
+  await expect(page.locator(".kmhead")).toHaveText(`Any status·${n}`);
+  const nums = await opts.locator(".kmopt-count").allTextContents();
+  expect(nums.map(Number).reduce((a, b) => a + b, 0)).toBe(n);
   // London breakout has no Analysis entries: that option is dimmed, not hidden.
   const analysis = page.getByRole("option", { name: /Analysis/ });
   await expect(analysis).toContainText("0");
-  await expect(analysis.locator("span").first()).toHaveCSS("color", await page.evaluate(() => {
+  await expect(analysis.locator(".kmopt-name")).toHaveCSS("color", await page.evaluate(() => {
     const el = document.createElement("span");
     el.style.color = "var(--text-disabled)";
     document.body.appendChild(el);
@@ -254,13 +257,46 @@ test("keyboard: Enter opens a filter with focus on the selected option, arrows m
   const dir = page.getByRole("button", { name: "Direction: Long and short" });
   await dir.focus();
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("option", { name: /Long and short/ })).toBeFocused();
-  await page.keyboard.press("ArrowDown");
+  // Nothing picked: focus starts on the first option ("Long and short" is the line above them).
+  await expect(page.getByRole("option", { name: /^Long/ })).toBeFocused();
   await page.keyboard.press("ArrowDown");
   await expect(page.getByRole("option", { name: /^Short/ })).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("button", { name: "Direction: Short" })).toBeFocused();
   await expect(rows(page).first()).toContainText("Short");
+});
+
+test("menus: \"1 selected · Clear\" once something is picked; Clear goes back to any (DESIGN.md › Menus: one layout)", async ({ page }) => {
+  await page.goto("/log");
+  await page.getByRole("button", { name: "Setup: Any setup" }).click();
+  await expect(page.locator(".kmhead")).toHaveText("Any setup·135");
+  await page.getByRole("option", { name: /London breakout/ }).click();
+  await page.getByRole("button", { name: "Setup: London breakout" }).click();
+  await expect(page.locator(".kmhead")).toHaveText("1 selected·Clear");
+  await page.locator(".kmhead").getByRole("button", { name: "Clear" }).click();
+  await expect(page.locator(".kmenu")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Setup: Any setup" })).toBeVisible();
+  await expect(count(page)).toHaveText("135 entries");
+});
+
+test("menus: a long name stays on one line, cut with …, and shows in full as a tooltip", async ({ page }) => {
+  await page.goto("/new");
+  await page.evaluate(async () => {
+    const url = performance.getEntriesByType("resource").map((e) => e.name).filter((n) => n.includes("/src/data/store.ts")).pop() ?? "/src/data/store.ts";
+    const m = await import(/* @vite-ignore */ url);
+    const st = m.useStore.getState();
+    m.useStore.setState({ accounts: [...st.accounts, { ...st.accounts[0], name: "Equity Edge - 2 Step Challenge - 10k Funded Account" }] });
+  });
+  await page.getByRole("button", { name: /^Account:/ }).first().click();
+  const row = page.getByRole("option", { name: /Equity Edge/ });
+  const name = row.locator(".kmopt-name");
+  expect(await row.evaluate((r: HTMLElement) => r.offsetHeight)).toBe(34); // one line, the row's own height
+  expect(await name.evaluate((n) => n.scrollWidth > n.clientWidth)).toBe(true);
+  await row.hover();
+  await expect(row).toHaveAttribute("title", "Equity Edge - 2 Step Challenge - 10k Funded Account");
+  // A short name shows no tooltip.
+  await page.getByRole("option", { name: "Main account" }).hover();
+  await expect(page.getByRole("option", { name: "Main account" })).toHaveAttribute("title", "");
 });
 
 test("keyboard: row menu, Change date, Escape returns focus to the more button", async ({ page }) => {

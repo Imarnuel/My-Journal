@@ -127,8 +127,8 @@
   --viewer-bg: rgba(0,0,0,0.56); /* behind a chart opened full screen, both themes; blurred (the owner: "a less dark overlay, but with background blur") */
   /* Radius scale, drawn as continuous corners (DESIGN.md › Corners). Inner radii are the outer one minus the padding between. */
   --r-xs: 7px;     /* chips and badges */
-  --r-sm: 8px;     /* 28px buttons, segments, focus ring */
-  --r-md: 10px;    /* 32px controls, fields, nav items, menu rows, thumbnails, tooltips */
+  --r-sm: 8px;     /* 28px buttons, segments, focus ring, menu rows */
+  --r-md: 10px;    /* 32px controls, fields, nav items, thumbnails, tooltips */
   --r-lg: 12px;    /* segment tracks, inset rows */
   --r-card: 16px;  /* cards, notices, toasts */
   --r-menu: 16px;  /* menus and popovers */

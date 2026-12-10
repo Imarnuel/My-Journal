@@ -3,6 +3,7 @@
 import { AiMic } from "../../components/primitives/AiMic";
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { matches, MenuSearch, NoMatches } from "../../components/primitives/MenuSearch";
+import { MenuDivider, MenuRow } from "../../components/primitives/MenuParts";
 
 /** Transparent layer behind an open menu: a click anywhere outside closes it (menuKeys relies on it). */
 export function Closer({ onClose }: { onClose: () => void }) {
@@ -17,9 +18,9 @@ export function Closer({ onClose }: { onClose: () => void }) {
   );
 }
 
-export const menuBox: CSSProperties = { position: "absolute", zIndex: 6, top: "calc(100% + 6px)", padding: "8px", display: "flex", flexDirection: "column", gap: "2px", boxSizing: "border-box" };
+export const menuBox: CSSProperties = { position: "absolute", zIndex: 6, top: "calc(100% + 6px)", padding: "4px", display: "flex", flexDirection: "column", gap: "2px", boxSizing: "border-box" };
 
-const optStyle: CSSProperties = { font: "inherit", fontSize: "14px", textAlign: "left", display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px", color: "var(--text-1)", border: 0, borderRadius: "var(--r-md)", padding: "0 12px", minHeight: "32px", cursor: "pointer", width: "100%" };
+const optStyle: CSSProperties = { font: "inherit", fontSize: "14px", textAlign: "left", display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px", color: "var(--text-1)", border: 0, borderRadius: "var(--r-sm)", padding: "0 12px", minHeight: "32px", cursor: "pointer", width: "100%" };
 
 export function Check() {
   return (
@@ -31,47 +32,37 @@ export function Check() {
   );
 }
 
-export type Opt = { label: string; hint?: string; lead?: string };
+export type Opt = { label: string; hint?: string; lead?: string; icon?: ReactNode };
 
-/** A choice listbox: label, optional hint, a check on the selected row. */
+/**
+ * A choice listbox in the one menu layout (DESIGN.md › Menus: one layout; MenuParts.tsx): icon, name, hint under
+ * it, the check column. Actions given as children ("New setup") sit below a hairline, outside the listbox.
+ */
 export function OptionList({ opts, value, onPick, style, label, children, search }: { opts: Opt[]; value: string | null; onPick: (v: string) => void; style: CSSProperties; label?: string; children?: ReactNode; search?: string }) {
   const [q, setQ] = useState("");
   const shown = search ? opts.filter((o) => matches(o.label, q)) : opts;
-  const top = search ? (
-    <>
-      <MenuSearch value={q} onChange={setQ} placeholder={search} onEnter={() => shown[0] && onPick(shown[0].label)} />
-      {!shown.length ? <NoMatches /> : null}
-    </>
-  ) : null;
-  const rows = shown.map((o) => {
-        const sel = o.label === value;
-        return (
-          <button key={o.label} type="button" role="option" aria-selected={sel ? "true" : "false"} onClick={() => onPick(o.label)} className="kit-opt" style={{ ...optStyle, ...(o.hint ? { padding: "8px 12px" } : {}), background: sel ? "var(--surface-pressed)" : "transparent" }}>
-            <span style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
-              <span style={{ display: "inline-flex", alignItems: "center", gap: "8px" }}>
-                {o.lead ? <Emoji char={o.lead} /> : null}
-                {o.label}
-              </span>
-              {o.hint ? <span style={{ fontSize: "12px", color: "var(--text-3)", lineHeight: "16px" }}>{o.hint}</span> : null}
-            </span>
-            {sel ? <Check /> : null}
-          </button>
-        );
-      });
+  const rows = shown.map((o) => (
+    <MenuRow key={o.label} label={o.label} hint={o.hint} icon={o.icon ?? (o.lead ? <Emoji char={o.lead} /> : undefined)} sel={o.label === value} onPick={() => onPick(o.label)} />
+  ));
   if (!children && !search)
     return (
       <div role="listbox" aria-label={label} className="kmenu" style={{ ...menuBox, ...style }}>
         {rows}
       </div>
     );
-  // An action row under the options (Setup's "New setup") sits outside the listbox.
   return (
     <div className="kmenu" style={{ ...menuBox, ...style }}>
-      {top}
+      {search ? <MenuSearch value={q} onChange={setQ} placeholder={search} onEnter={() => shown[0] && onPick(shown[0].label)} inset={4} /> : null}
+      {search && !shown.length ? <NoMatches /> : null}
       <div role="listbox" aria-label={label} style={{ display: "flex", flexDirection: "column", gap: "2px" }}>
         {rows}
       </div>
-      {children}
+      {children ? (
+        <>
+          <MenuDivider />
+          {children}
+        </>
+      ) : null}
     </div>
   );
 }

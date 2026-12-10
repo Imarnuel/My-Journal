@@ -6,7 +6,7 @@ import { PageBar } from "../components/primitives/Breadcrumbs";
 import { Icon } from "../components/primitives/Icon";
 import { DetailIcon, type DetailIconName } from "./story/detailIcons";
 import { useTileReorder } from "./story/useTileReorder";
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type CSSProperties, type DragEvent, type KeyboardEvent, type MouseEvent } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent, type DragEvent, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { Shell } from "../app/Shell";
 import { useStore } from "../data/store";
@@ -54,6 +54,7 @@ import { useMenu, useToastAction } from "./useKit";
 import { StorySprite } from "./story/StorySprite";
 import { CANVAS_EXTRAS, captionOf, newStoryStart } from "./story/canvas";
 import { clearDraft, hasContent, keepDraft, keptDraft } from "./story/newDraft";
+import { MENU_W, MENU_W_SEARCH, MenuAction, MenuIcon } from "../components/primitives/MenuParts";
 import { PairList } from "./story/PairMenu";
 import { yourPairs } from "../lib/instruments";
 import { chartFill } from "../lib/chartFill";
@@ -774,11 +775,10 @@ function StoryScreen({ id }: { id: string | null }) {
       {menu.isOpen("acctTop") ? (
         <>
           <Closer onClose={menu.close} />
-          <OptionList label="Account" opts={acctNames.map((label) => ({ label }))} value={s.account || null} onPick={pick("account")} search="Search accounts…" style={{ left: 0, width: "260px", transformOrigin: "top left" }}>
-            <Link to={`/accounts/new?back=${encodeURIComponent(here)}`} className="kit-opt" style={{ font: "inherit", fontSize: "14px", display: "flex", alignItems: "center", gap: "8px", background: "transparent", border: 0, borderRadius: "var(--r-md)", padding: "0 12px", minHeight: "32px", width: "100%", color: "var(--text-2)", textDecoration: "none", boxSizing: "border-box" }}>
-              <Plus />
+          <OptionList label="Account" opts={acctNames.map((label) => ({ label, icon: <MenuIcon name="account" /> }))} value={s.account || null} onPick={pick("account")} search="Search accounts…" style={{ left: 0, width: `${MENU_W_SEARCH}px`, transformOrigin: "top left" }}>
+            <MenuAction icon={<MenuIcon name="plus" />} to={`/accounts/new?back=${encodeURIComponent(here)}`}>
               New account
-            </Link>
+            </MenuAction>
           </OptionList>
         </>
       ) : null}
@@ -1296,11 +1296,10 @@ function StoryScreen({ id }: { id: string | null }) {
                   {menu.isOpen("setup") ? (
                     <>
                       <Closer onClose={menu.close} />
-                      <OptionList label="Setup" opts={setupNames.map((label) => ({ label }))} value={s.setup} onPick={pick("setup")} search="Search setups…" style={UNDER_FIELD}>
-                        <Link to={`/playbook/new?back=${encodeURIComponent(here)}`} className="kit-opt" style={{ font: "inherit", fontSize: "14px", textAlign: "left", display: "flex", justifyContent: "flex-start", alignItems: "center", gap: "8px", background: "transparent", border: 0, borderRadius: "var(--r-md)", padding: "0 12px", minHeight: "32px", cursor: "pointer", width: "100%", color: "var(--text-2)", textDecoration: "none", boxSizing: "border-box" }}>
-                          <Plus />
+                      <OptionList label="Setup" opts={setupNames.map((label) => ({ label, icon: <MenuIcon name="setup" /> }))} value={s.setup} onPick={pick("setup")} search="Search setups…" style={UNDER_FIELD}>
+                        <MenuAction icon={<MenuIcon name="plus" />} to={`/playbook/new?back=${encodeURIComponent(here)}`}>
                           New setup
-                        </Link>
+                        </MenuAction>
                       </OptionList>
                     </>
                   ) : null}
@@ -1370,8 +1369,8 @@ function StoryScreen({ id }: { id: string | null }) {
             {/* Each fact leads with its icon and they sit 16px apart, no dot separators (the Trade log's facts rule). */}
             <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "8px 16px" }}>
               <PairFact value={s.pair} menu={menu} onPick={pick("pair")} />
-              <Fact name="Direction" k="dir" icon={s.dir === "Long" ? "long" : s.dir === "Short" ? "short" : "nodir"} value={s.dir} menu={menu} opts={[{ label: "Long" }, { label: "Short" }]} onPick={pick("dir")} />
-              <Fact name="Status" k="status" icon="status" value={s.status} menu={menu} opts={STATUS_OPTS} onPick={(v) => pick("status")(v as Status)} />
+              <Fact name="Direction" k="dir" icon={s.dir === "Long" ? "long" : s.dir === "Short" ? "short" : "nodir"} value={s.dir} menu={menu} opts={[{ label: "Long", icon: <MenuIcon name="Long" /> }, { label: "Short", icon: <MenuIcon name="Short" /> }]} onPick={pick("dir")} />
+              <Fact name="Status" k="status" icon="status" value={s.status} menu={menu} opts={STATUS_OPTS.map((o) => ({ ...o, icon: <MenuIcon name={o.label} /> }))} onPick={(v) => pick("status")(v as Status)} />
               <span style={{ position: "relative", display: "inline-flex" }}>
                 <button
                   type="button"
@@ -1533,7 +1532,7 @@ function StoryScreen({ id }: { id: string | null }) {
 /** Note fields line up with the labels and the Talk it through card: no ghost-field pull, full width, 8px corners. */
 const NOTE_FIELD = { display: "block", margin: 0, width: "100%", boxSizing: "border-box", border: "1px solid var(--border)", background: "var(--surface-inset)", borderRadius: "var(--r-md)", cursor: "text", fontSize: "14px", lineHeight: "20px", padding: "8px 12px", resize: "none", color: "var(--text-1)" } as const;
 
-function Fact({ name, k, icon, value, menu, opts, onPick, search }: { search?: string; name: string; k: string; icon: DetailIconName; value: string | null; menu: ReturnType<typeof useMenu<string>>; opts: { label: string; hint?: string }[]; onPick: (v: string) => void }) {
+function Fact({ name, k, icon, value, menu, opts, onPick, search }: { search?: string; name: string; k: string; icon: DetailIconName; value: string | null; menu: ReturnType<typeof useMenu<string>>; opts: { label: string; hint?: string; icon?: ReactNode }[]; onPick: (v: string) => void }) {
   const open = menu.isOpen(k);
   return (
     <span style={{ position: "relative", display: "inline-flex" }}>
@@ -1544,7 +1543,7 @@ function Fact({ name, k, icon, value, menu, opts, onPick, search }: { search?: s
       {open ? (
         <>
           <Closer onClose={menu.close} />
-          <OptionList label={name} opts={opts} value={value} onPick={onPick} search={search} style={{ left: 0, width: "240px", transformOrigin: "top left" }} />
+          <OptionList label={name} opts={opts} value={value} onPick={onPick} search={search} style={{ left: 0, width: `${search ? MENU_W_SEARCH : MENU_W}px`, transformOrigin: "top left" }} />
         </>
       ) : null}
     </span>
@@ -1758,7 +1757,6 @@ function ChipField({ field, items, vocab, fresh, menu, onChange, onNew, toastA }
   // field lost focus, its input would shrink, the chips could move up a line and the list with them, and the
   // release would miss the option ("I have to click twice sometimes", the owner, 2026-11-22).
   const keepFocus = (e: MouseEvent) => e.preventDefault();
-  const optStyle: CSSProperties = { font: "inherit", textAlign: "left", display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px", background: "transparent", border: 0, borderRadius: "var(--r-md)", padding: "0 12px", cursor: "pointer", width: "100%", fontSize: "14px", minHeight: "32px" };
   return (
     <div style={{ position: "relative" }}>
       <div
@@ -1818,16 +1816,30 @@ function ChipField({ field, items, vocab, fresh, menu, onChange, onNew, toastA }
       {menu.isOpen(field) ? (
         <>
           <Closer onClose={menu.close} />
-          <div id={ids.list} role="listbox" aria-label={`Matching ${w.group.toLowerCase()}`} className="kmenu" style={{ position: "absolute", zIndex: 6, top: "calc(100% + 6px)", padding: "8px", display: "flex", flexDirection: "column", gap: "2px", boxSizing: "border-box", ...UNDER_FIELD }}>
+          <div id={ids.list} role="listbox" aria-label={`Matching ${w.group.toLowerCase()}`} className="kmenu" style={{ position: "absolute", zIndex: 6, top: "calc(100% + 6px)", padding: "4px", display: "flex", flexDirection: "column", gap: "2px", boxSizing: "border-box", ...UNDER_FIELD }}>
+            {/* The one menu layout (DESIGN.md › Menus: one layout): the kind's icon, the name cut with "…" when long. */}
             {sugg.sug.map((o) => (
-              <button key={o.t} type="button" role="option" aria-selected="false" onMouseDown={keepFocus} onClick={() => add(o.t)} className="kit-opt" style={{ ...optStyle, color: "var(--text-1)" }}>
-                <span>{o.t}</span>
+              <button key={o.t} type="button" role="option" aria-selected="false" onMouseDown={keepFocus} onClick={() => add(o.t)} className="kit-opt kmopt" title={o.t.length > 40 ? o.t : undefined}>
+                <span className="kmopt-ic">
+                  <MenuIcon name={field === "tag" ? "tag" : "mistake"} />
+                </span>
+                <span className="kmopt-text">
+                  <span className="kmopt-name">{o.t}</span>
+                </span>
               </button>
             ))}
             {sugg.canAdd ? (
-              <button type="button" role="option" aria-selected="false" onMouseDown={keepFocus} onClick={addNew} className="kit-opt" style={{ ...optStyle, color: "var(--text-2)" }}>
-                {`Add “${niceTag(q)}” as a new ${field}`}
-              </button>
+              <>
+                {sugg.sug.length ? <div role="presentation" className="kmdiv" /> : null}
+                <button type="button" role="option" aria-selected="false" onMouseDown={keepFocus} onClick={addNew} className="kit-opt kmopt kmact">
+                  <span className="kmopt-ic">
+                    <MenuIcon name="plus" />
+                  </span>
+                  <span className="kmopt-text">
+                    <span className="kmopt-name">{`Add “${niceTag(q)}” as a new ${field}`}</span>
+                  </span>
+                </button>
+              </>
             ) : null}
             {sugg.none ? <span style={{ fontSize: "12px", color: "var(--text-3)", padding: "8px 12px", lineHeight: "16px" }}>{w.none}</span> : null}
           </div>

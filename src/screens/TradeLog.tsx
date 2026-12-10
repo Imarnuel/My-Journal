@@ -8,7 +8,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { Shell } from "../app/Shell";
 import { slug } from "../app/routes";
 import { useStore } from "../data/store";
-import type { Entry } from "../lib/types";
+import type { Entry, Status } from "../lib/types";
 import { periodStart } from "../lib/calc";
 import {
   anyFilter,
@@ -34,7 +34,8 @@ import { toast, type ToastKind } from "../components/primitives/toast";
 import { useMenu } from "./useKit";
 import { sessionOf } from "../lib/story";
 import { DEFAULT_SESSIONS } from "../data/settings";
-import { FilterMenu, type Opt } from "./tradelog/FilterMenu";
+import { FilterMenu, type AnyLine, type Opt } from "./tradelog/FilterMenu";
+import { MENU_W, MENU_W_SEARCH, MenuAction, MenuIcon } from "../components/primitives/MenuParts";
 import { DraftCard, DraftRow, GridCard, ListRow, type DraftActions, type RowActions } from "./tradelog/Rows";
 import { clearDraft, keepDraft, keptDraft, useSavedDraft } from "./story/newDraft";
 import { SHORT_SECONDS, useTradeLog } from "./tradelog/state";
@@ -88,12 +89,21 @@ export function TradeLog() {
     setFilters({ ...f, [k]: v } as Filters);
     menu.close();
   };
-  const mk = (k: FilterKey, values: string[], allLabel: string): Opt[] =>
-    [{ v: k === "date" ? "All time" : null, label: allLabel }, ...values.map((v) => ({ v: v as string | null, label: v }))].map((o) => {
-      const c = optionCount(entries, f, today, k, o.v);
-      const sel = o.v === f[k];
-      return { label: o.label, count: String(c), dim: !c && !sel, sel, pick: () => setF(k, o.v) };
+  // Every filter menu: "Any …" as the line above the options, then the options, each with its icon where it means
+  // something (DESIGN.md › Menus: one layout).
+  const anyValue = (k: FilterKey) => (k === "date" ? "All time" : null);
+  const mk = (k: FilterKey, values: string[], icon?: (v: string) => ReactNode): Opt[] =>
+    values.map((v) => {
+      const c = optionCount(entries, f, today, k, v);
+      const sel = v === f[k];
+      return { label: v, count: String(c), dim: !c && !sel, sel, pick: () => setF(k, v), icon: icon?.(v) };
     });
+  const anyLine = (k: FilterKey, label: string): AnyLine => ({
+    label,
+    count: String(optionCount(entries, f, today, k, anyValue(k))),
+    picked: f[k] !== anyValue(k),
+    clear: () => (k === "date" ? (setFilters({ ...f, date: "All time", from: null, to: null }), menu.close()) : setF(k, null)),
+  });
   const isActive = (k: FilterKey) => (k === "date" ? f.date !== "All time" : f[k] != null);
   const toggle = (k: string) => {
     setPicking(false);
@@ -101,31 +111,25 @@ export function TradeLog() {
   };
 
   const dateLabel = f.date === "Custom" ? customLabel(f.from, f.to, today) : f.date;
-  const dateOpts = mk("date", DATE_PRESETS.slice(1), "All time");
-  dateOpts.push({
-    label: "Pick dates…",
-    count: "",
-    dim: false,
-    sel: f.date === "Custom",
-    pick: () => {
-      setPicking(true);
-      setPFrom(f.from || periodStart("month", today));
-      setPTo(f.to || today);
-    },
-  });
+  const dateOpts = mk("date", DATE_PRESETS.slice(1));
+  const pickDates = () => {
+    setPicking(true);
+    setPFrom(f.from || periodStart("month", today));
+    setPTo(f.to || today);
+  };
   const applyDates = () => {
     setFilters({ ...f, date: "Custom", from: pFrom || null, to: pTo || null });
     setPicking(false);
     menu.close();
   };
 
-  const FILTERS: { k: FilterKey; name: string; icon: ReactNode; width: number; all: string; values: string[]; search?: string }[] = [
-    { k: "pair", name: "Pair", icon: <IcPair />, width: 220, all: "Any pair", values: valuesBy(entries, pairsOf), search: "Search pairs…" },
-    { k: "setup", name: "Setup", icon: <IcBook />, width: 260, all: "Any setup", values: valuesBy(entries, (e) => [setupOf(e)]), search: "Search setups…" },
-    { k: "tag", name: "Tags", icon: <IcTag />, width: 260, all: "Any tag", values: valuesBy(entries, (e) => e.tags), search: "Search tags…" },
-    { k: "mistake", name: "Mistakes", icon: <IcMistake />, width: 260, all: "Any mistake", values: valuesBy(entries, (e) => e.mistakes), search: "Search mistakes…" },
-    { k: "dir", name: "Direction", icon: <IcDir />, width: 180, all: "Long and short", values: [...DIRS] },
-    { k: "status", name: "Status", icon: <IcStatus />, width: 220, all: "Any status", values: STATUSES },
+  const FILTERS: { k: FilterKey; name: string; icon: ReactNode; width: number; all: string; values: string[]; search?: string; opt?: (v: string) => ReactNode }[] = [
+    { k: "pair", name: "Pair", icon: <IcPair />, width: MENU_W_SEARCH, all: "Any pair", values: valuesBy(entries, pairsOf), search: "Search pairs…" },
+    { k: "setup", name: "Setup", icon: <IcBook />, width: MENU_W_SEARCH, all: "Any setup", values: valuesBy(entries, (e) => [setupOf(e)]), search: "Search setups…", opt: () => <MenuIcon name="setup" /> },
+    { k: "tag", name: "Tags", icon: <IcTag />, width: MENU_W_SEARCH, all: "Any tag", values: valuesBy(entries, (e) => e.tags), search: "Search tags…", opt: () => <MenuIcon name="tag" /> },
+    { k: "mistake", name: "Mistakes", icon: <IcMistake />, width: MENU_W_SEARCH, all: "Any mistake", values: valuesBy(entries, (e) => e.mistakes), search: "Search mistakes…", opt: () => <MenuIcon name="mistake" /> },
+    { k: "dir", name: "Direction", icon: <IcDir />, width: MENU_W, all: "Long and short", values: [...DIRS], opt: (v) => <MenuIcon name={v as "Long" | "Short"} /> },
+    { k: "status", name: "Status", icon: <IcStatus />, width: MENU_W, all: "Any status", values: STATUSES, opt: (v) => <MenuIcon name={v as Status} /> },
   ];
 
   const anyF = anyFilter(f);
@@ -239,10 +243,12 @@ export function TradeLog() {
                 onToggle={() => toggle("date")}
                 onClose={menu.close}
                 opts={dateOpts}
-                width={240}
+                width={MENU_W}
+                any={anyLine("date", "All time")}
+                actions={<MenuAction icon={<MenuIcon name="calendar" />} onClick={pickDates}>Pick dates…</MenuAction>}
               >
                 {picking ? (
-                  <div style={{ display: "flex", flexDirection: "column", gap: "8px", padding: "12px 8px 8px", borderTop: "1px solid var(--border-subtle)", marginTop: "4px" }}>
+                  <div style={{ display: "flex", flexDirection: "column", gap: "8px", padding: "8px 12px" }}>
                     <label style={pickLabel}>
                       From
                       <input type="date" value={pFrom} onChange={(ev) => setPFrom(ev.target.value)} style={pickInput} />
@@ -270,7 +276,8 @@ export function TradeLog() {
                     open={menu.isOpen(x.k)}
                     onToggle={() => toggle(x.k)}
                     onClose={menu.close}
-                    opts={mk(x.k, x.values, x.all)}
+                    opts={mk(x.k, x.values, x.opt)}
+                    any={anyLine(x.k, x.all)}
                     width={x.width}
                     search={x.search}
                   />
@@ -296,7 +303,7 @@ export function TradeLog() {
                   open={menu.isOpen("sort")}
                   onToggle={() => toggle("sort")}
                   onClose={menu.close}
-                  width={200}
+                  width={MENU_W}
                   align="right"
                   opts={SORTS.map((o) => ({ label: o, count: "", dim: false, sel: o === sort, pick: () => { setSort(o); menu.close(); } }))}
                 />
