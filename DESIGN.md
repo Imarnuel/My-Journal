@@ -654,8 +654,8 @@ research into journaling apps, "build it". References:
 [Otter](https://mobbin.com/screens/8332cb63-54d5-4dab-b065-ef8c34553933) (the person's words are the row),
 [Stoic](https://mobbin.com/screens/230d0508-5fc0-4d4f-a04c-e678cbfba791) (tags as chips). Source: `ListRow` in
 `src/screens/tradelog/Rows.tsx`, `.kjrow` in `globals.css`.
-- **A row, top to bottom**: the pair, direction chip and result; (an analysis: its plan, one line at 14px in
-  `--text-2`); **one quiet line** at 12px in `--text-3`: date, setup, account, MT5 number, anything unusual, with
+- **A row, top to bottom**: the pair, direction chip and result; (an analysis: its plan, one line at 12px in
+  `--text-2`; it was 14px, the owner, 2026-12-10: "make it 12px"); **one quiet line** at 12px in `--text-3`: date, setup, account, MT5 number, anything unusual, with
   faint dots between; **your tags** on their own line, only when there are tags. (Tags were transparent pills for a
   day; the owner had them reverted, 2026-11-29: they read like the Long / Short chip beside the pair.)
 - **Each detail says what it is** (the owner, 2026-12-10: "watched", the setup and the account "can't be recognized

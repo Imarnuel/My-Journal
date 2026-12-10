@@ -94,3 +94,4 @@ then look at every regenerated image against the handoff screenshot before commi
 | `light/` and `dark/` 03-Main; `states/` 14 | The line of your words leaves the Trade log rows (the owner: "remove"); an analysis keeps its plan (DESIGN.md › Trade log rows) | 2026-11-29 |
 | `light/` and `dark/` 06-NewStoryTyped, 07-Story; `chrome/` story-top | Re-record is now "Add to note" (DESIGN.md › Voice note: Add to note); only the label changed | 2026-12-10 |
 | `light/` and `dark/` 03-Main; `states/` 07 to 12, 14 | Trade log rows, each detail says what it is (DESIGN.md › Trade log rows: calm rows): the status in the result's place, setup and account with their icons, tags as quiet filled chips (the owner: "A is better") | 2026-12-10 |
+| `light/` and `dark/` 03-Main; `states/` 07 to 12, 14 | An analysis row's plan at 12px, not 14px (the owner: "make it 12px"; DESIGN.md › Trade log rows: calm rows) | 2026-12-10 |

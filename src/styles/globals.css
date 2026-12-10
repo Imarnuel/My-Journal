@@ -254,7 +254,7 @@ html.theme-fade, html.theme-fade *, html.theme-fade *::before, html.theme-fade *
 /* Trade log rows, your words first (DESIGN.md › Trade log rows): text, one chart, "+N charts", the actions. */
 .kjrow { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr) 128px 72px auto; align-items: center; gap: 24px; padding: 12px 24px; border-top: 1px solid var(--border-subtle); }
 .kjrow-text { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.kjrow-words { font-size: 14px; line-height: 20px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kjrow-words { font-size: 12px; line-height: 16px; color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kjrow-meta { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 12px; line-height: 16px; color: var(--text-3); white-space: nowrap; }
 .kjrow-one { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kjrow-tagline { color: var(--text-2); }
