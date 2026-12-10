@@ -5,7 +5,7 @@
 // time, in the order they were added.
 import { patchKeptDraft } from "./newDraft";
 import { create } from "zustand";
-import { chartKey, useStore } from "../../data/store";
+import { useStore } from "../../data/store";
 import { idbStorage } from "../../data/persist";
 import { DEFAULT_SESSIONS, setReadingPaused } from "../../data/settings";
 import { readChart } from "../../lib/chartReader";
@@ -123,7 +123,7 @@ export function retargetReads(from: Target, to: Target) {
 
 /** A chart was removed: its reading, if it hasn't filled anything yet, never will. */
 export function cancelChartRead(url: string) {
-  for (const j of jobs) if (chartKey(j.url) === chartKey(url)) j.cancelled = true;
+  for (const j of jobs) if (j.url === url) j.cancelled = true;
 }
 
 function finish(job: Job) {
@@ -139,7 +139,7 @@ function entryOf(id: Target) {
 
 const factsOf = (t: Target): FillFacts | null => ports.get(t)?.facts() ?? entryOf(t)?.story ?? null;
 const chartsOf = (t: Target): string[] | null => ports.get(t)?.charts() ?? entryOf(t)?.story.charts ?? null;
-const present = (j: Job) => !!chartsOf(j.target)?.some((u) => chartKey(u) === chartKey(j.url));
+const present = (j: Job) => !!chartsOf(j.target)?.some((u) => u === j.url);
 
 async function run(job: Job) {
   // Only an explicit removal stops a reading before it starts (cancelChartRead): checking the story's charts here

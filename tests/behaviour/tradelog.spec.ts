@@ -452,8 +452,10 @@ test("a chart dropped on a row lands once: the tile settles in, and keeps its pl
   await expect(tile).toHaveClass(/kland/);
   expect(await tile.evaluate((el) => el.getAnimations().map((a) => (a as CSSAnimation).animationName))).toContain("kland");
   await tile.evaluate((el) => ((window as unknown as { __tile: Element }).__tile = el));
-  // Once saved, its blob: URL becomes a data URL: the same tile, no second landing, no second fade.
-  await expect(row.locator(".chart img")).toHaveAttribute("src", /^data:/, { timeout: 5000 });
+  // Once saved (apart from the journal, DESIGN.md › Speed) it keeps its blob: URL: the same tile, no second
+  // landing, no second fade.
+  await page.waitForTimeout(500);
+  await expect(row.locator(".chart img")).toHaveAttribute("src", /^blob:/);
   expect(await row.locator(".chart").first().evaluate((el) => el === (window as unknown as { __tile: Element }).__tile)).toBe(true);
   await expect(row.locator(".chart img")).not.toHaveAttribute("data-loading", "");
   await page.waitForTimeout(1100);

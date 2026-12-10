@@ -41,7 +41,8 @@ import {
   type Numbers,
   type Story,
 } from "../lib/story";
-import { transcriptRuns, type VoiceNoteFill } from "../lib/voiceNote";
+import { markedPhrases, plainTranscript, remarkTranscript, transcriptRuns, type VoiceNoteFill } from "../lib/voiceNote";
+import { PencilIcon } from "./playbook/parts";
 import { ChartViewer } from "./story/ChartViewer";
 import { cancelVoiceRead, clearVoiceFailure, connectVoice, readVoice, retargetVoice, useVoiceReading, type ReadPhase, type VoiceProblem } from "./story/voiceReading";
 import { startRecorder, type Recorder, type Recording } from "../lib/recorder";
@@ -124,6 +125,15 @@ function StoryScreen({ id }: { id: string | null }) {
   const [playing, setPlaying] = useState(false);
   const [pSec, setPSec] = useState(0);
   const [said, setSaid] = useState(false);
+  // Editing what you said (the owner, 2026-12-10: "I should be able to edit what I said"): the words without their
+  // highlights, and the highlighted phrases, kept where they still appear (remarkTranscript).
+  const [saidEdit, setSaidEdit] = useState<{ plain: string; phrases: string[] } | null>(null);
+  const saidEditBtn = useRef<HTMLButtonElement>(null);
+  /** Done editing: back to the words, focus back on Edit. */
+  const endSaidEdit = () => {
+    setSaidEdit(null);
+    requestAnimationFrame(() => saidEditBtn.current?.focus({ preventScroll: true }));
+  };
 
   const dateByHand = useRef(kept0.current?.dateByHand ?? false);
   // Which number is being edited in place (DESIGN.md, Editing numbers), and what it was, for Escape.
@@ -456,6 +466,7 @@ function StoryScreen({ id }: { id: string | null }) {
     setRecording(false);
     setRecSec(0);
     setSaid(false);
+    setSaidEdit(null);
     let rec: Recording | undefined;
     if (REAL && recorder.current) {
       rec = await recorder.current.stop();
@@ -1173,7 +1184,7 @@ function StoryScreen({ id }: { id: string | null }) {
                   </button>
                   )}
                   <span className="kvoice-len">{playText}</span>
-                  <button type="button" className="btn btn-q kbtn-sm" aria-expanded={said ? "true" : "false"} onClick={() => setSaid(!said)}>
+                  <button type="button" className="btn btn-q kbtn-sm" aria-expanded={said ? "true" : "false"} onClick={() => (setSaid(!said), setSaidEdit(null))}>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="M21 12a8 8 0 0 1-11.8 7L4 20l1.1-4.6A8 8 0 1 1 21 12z" />
                     </svg>
@@ -1189,18 +1200,45 @@ function StoryScreen({ id }: { id: string | null }) {
                     Add to note
                   </button>
                 </div>
-                {said ? (
-                  <p className="kreveal" style={{ margin: 0, whiteSpace: "pre-line", fontSize: "14px", lineHeight: "20px", color: "var(--text-2)", padding: "12px", borderRadius: "var(--r-md)", background: "var(--surface-inset)", border: "1px solid var(--border-subtle)" }}>
-                    {transcriptRuns(s.transcript).map((r, i) =>
-                      r.mark ? (
-                        <mark key={i} style={{ background: "color-mix(in srgb, var(--voice) 16%, transparent)", color: "var(--text-1)", borderRadius: "4px", padding: "0 2px" }}>
-                          {r.text}
-                        </mark>
-                      ) : (
-                        <Fragment key={i}>{r.text}</Fragment>
-                      ),
-                    )}
-                  </p>
+                {said && saidEdit ? (
+                  <div className="kreveal" style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                    <textarea
+                      aria-label="What you said"
+                      autoFocus
+                      value={saidEdit.plain}
+                      onChange={(e) => {
+                        const plain = e.target.value;
+                        setSaidEdit({ ...saidEdit, plain });
+                        update({ transcript: remarkTranscript(plain, saidEdit.phrases) });
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === "Escape") (e.preventDefault(), e.stopPropagation(), endSaidEdit());
+                      }}
+                      style={NOTE_FIELD}
+                    />
+                    <button type="button" className="btn btn-g kbtn-sm" onClick={endSaidEdit} style={{ alignSelf: "flex-end" }}>
+                      Done
+                    </button>
+                  </div>
+                ) : said ? (
+                  <div className="kreveal" style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                    <p style={{ margin: 0, whiteSpace: "pre-line", fontSize: "14px", lineHeight: "20px", color: "var(--text-2)", padding: "12px", borderRadius: "var(--r-md)", background: "var(--surface-inset)", border: "1px solid var(--border-subtle)" }}>
+                      {transcriptRuns(s.transcript).map((r, i) =>
+                        r.mark ? (
+                          <mark key={i} style={{ background: "color-mix(in srgb, var(--voice) 16%, transparent)", color: "var(--text-1)", borderRadius: "4px", padding: "0 2px" }}>
+                            {r.text}
+                          </mark>
+                        ) : (
+                          <Fragment key={i}>{r.text}</Fragment>
+                        ),
+                      )}
+                    </p>
+                    {/* Edit what you said: fix a word the note misheard. Saved as you type, like the notes. */}
+                    <button ref={saidEditBtn} type="button" className="btn btn-q kbtn-sm" aria-label="Edit what you said" onClick={() => setSaidEdit({ plain: plainTranscript(s.transcript), phrases: markedPhrases(s.transcript) })} style={{ alignSelf: "flex-end" }}>
+                      <PencilIcon />
+                      Edit
+                    </button>
+                  </div>
                 ) : null}
               </>
             ) : null}

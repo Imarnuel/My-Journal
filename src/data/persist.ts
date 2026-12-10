@@ -1,8 +1,8 @@
 // Saving to the browser, so the journal survives a reload (local-first until there is a back end).
 // Everything lives in one IndexedDB database ("journal", store "kv"), one record per zustand store.
 // If IndexedDB is unavailable (private window, blocked site data) it falls back to localStorage, and if
-// that fails too the app still works for the visit. Uploaded chart images are turned from temporary
-// blob: URLs into data URLs so they can be saved with their entry.
+// that fails too the app still works for the visit. Uploaded chart images are saved apart from the journal
+// (charts.ts), so a change to a note never writes them again.
 import { createJSONStorage, type StateStorage } from "zustand/middleware";
 import { REAL } from "../app/mode";
 
@@ -88,6 +88,13 @@ export const idbStorage: StateStorage = {
     }
   },
 };
+
+/** Any value (a Blob too) straight in IndexedDB, with no fallback: these throw when it isn't available. */
+export const rawPut = (k: string, v: unknown) => tx("readwrite", (s) => s.put(v, k)).then(() => undefined);
+export const rawGet = (k: string) => tx<unknown>("readonly", (s) => s.get(k));
+export const rawRemove = (k: string) => tx("readwrite", (s) => s.delete(k)).then(() => undefined);
+export const rawKeys = (prefix: string) =>
+  tx("readonly", (s) => s.getAllKeys()).then((keys) => (keys as IDBValidKey[]).map(String).filter((k) => k.startsWith(prefix)));
 
 /** Every saved key that starts with `prefix` (IndexedDB, or the localStorage fallback). Never throws. */
 export async function keysWith(prefix: string): Promise<string[]> {

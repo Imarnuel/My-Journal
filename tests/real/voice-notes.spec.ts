@@ -274,9 +274,9 @@ test("Add to note: a second note goes under the notes, both recordings are kept 
   await expect(page.locator("#nR")).toHaveValue("Waiting for the retest paid.\n\nMoving the stop early cost me the rest.");
   await expect(page.locator(".pill", { hasText: "Moved stop" })).toBeVisible();
   await expect(page.getByText("From your 0:05 voice note")).toBeVisible();
-  await page.getByRole("button", { name: "What you said" }).click();
-  await expect(page.locator("p.kreveal")).toContainText("felt calm.");
-  await expect(page.locator("p.kreveal")).toContainText("Moved my stop to breakeven too early.");
+  await page.getByRole("button", { name: "What you said", exact: true }).click();
+  await expect(page.locator(".kreveal p")).toContainText("felt calm.");
+  await expect(page.locator(".kreveal p")).toContainText("Moved my stop to breakeven too early.");
   // The second reading was told the notes so far, so it writes only what is new.
   const sent = JSON.parse(posts[1]);
   expect(sent.context.earlier).toEqual({ before: "Long on the London breakout retest.", refl: "Waiting for the retest paid." });

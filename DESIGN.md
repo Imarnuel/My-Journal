@@ -127,6 +127,16 @@ transcript and recording replaced the first ones. The owner chose (2026-12-10, "
   the typing boxes are already there, so the button repeated them (open question 10, 2026-11-20).
 
 
+## Voice note: edit what you said
+Why: the owner, 2026-12-10: "I should be able to edit what I said. I should have an edit action."
+- **Under What you said, an "Edit" button** (pencil, small quiet button, at the right). It turns the words into a
+  box like the note boxes, with the cursor in it, showing the words without their highlights. "Done" under it,
+  at the right, or Escape, goes back to the words, and focus returns to Edit.
+- **Saved as you type**, like the notes; no Save or Cancel. A saved story saves at once, a new one with Save
+  story.
+- **Highlights stay where their phrase still appears** (its first time); a phrase edited away loses its
+  highlight. Recording another note (Add to note) closes the box.
+
 ## Voice note: recording
 - **The recording card shows what it hears, as it hears it.** Top row: a small live waveform (18 bars, newest
   on the right, quiet as dots), "Listening · 0:14", Cancel and Stop. Under it, the words heard so far: settled
@@ -1161,3 +1171,19 @@ The owner chose to make the journal usable for real trades on their own devices 
   time; where two overlap, the one that opened most recently (09:45 is London). Was fixed hours.
 - **A new real account joins the picked accounts** at once (practice accounts stay out), so its trades count
   without pressing Reset. This applies to the sample journal too.
+
+## Speed
+Why: the owner, 2026-12-10: "the app feels very slow. how can we fix it?" Measured: every chart screenshot was
+saved inside the journal record as text, so every change, down to one letter typed in a note, wrote every
+screenshot again. With 150 trades and two charts each (36.5 MB) a keystroke took 116 ms (16 ms with no charts)
+and opening the Trade log 620 ms, on a fast desktop; a phone is several times slower, and it grew with every
+trade logged.
+- **Chart images are saved apart from the journal**, each once, as its own record; the journal keeps a short
+  reference. The same 150 trades: the journal record is 0.06 MB, a keystroke 16 ms, the Trade log opens in
+  230 ms.
+- **A journal saved before is moved over the first time it opens**, nothing lost (tests/real/speed.spec.ts).
+- **Saves go one at a time, the latest wins**, so a burst of typing is one small write.
+- **A chart no story uses any more is let go the next time the journal opens**, so an Undo during the visit can
+  always bring it back (as with recordings).
+- **Trade log charts load as they scroll into view.**
+- Where the browser has no IndexedDB, charts stay inside the journal as before.

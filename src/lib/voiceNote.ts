@@ -137,6 +137,31 @@ async function readOnServer(rec: Recording, ctx: VoiceContext, { onPhase, signal
 }
 
 /** Split a transcript into plain and highlighted runs. */
+/** What you said without its highlight marks, for editing. */
+export const plainTranscript = (s: string) => s.replace(/\[\[([^\]]+)\]\]/g, "$1");
+
+/** The highlighted phrases of a transcript. */
+export const markedPhrases = (s: string) => transcriptRuns(s).filter((r) => r.mark).map((r) => r.text);
+
+/**
+ * Edited words, highlighted again (the owner, 2026-12-10: "I should be able to edit what I said"): each phrase
+ * that was highlighted stays highlighted where it still appears, the first time it appears. A phrase edited away
+ * simply loses its highlight.
+ */
+export function remarkTranscript(plain: string, phrases: string[]): string {
+  const taken: [number, number][] = [];
+  for (const p of phrases) {
+    if (!p) continue;
+    let at = plain.indexOf(p);
+    while (at >= 0 && taken.some(([a, b]) => at < b && at + p.length > a)) at = plain.indexOf(p, at + 1);
+    if (at >= 0) taken.push([at, at + p.length]);
+  }
+  taken.sort((x, y) => y[0] - x[0]);
+  let out = plain;
+  for (const [a, b] of taken) out = `${out.slice(0, a)}[[${out.slice(a, b)}]]${out.slice(b)}`;
+  return out;
+}
+
 export function transcriptRuns(s: string): { text: string; mark: boolean }[] {
   return s
     .split(/(\[\[[^\]]+\]\])/)

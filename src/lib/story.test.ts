@@ -18,7 +18,7 @@ import {
   outcomePatch,
   type Story,
 } from "./story";
-import { readVoiceNote, transcriptRuns, type VoiceNoteFill } from "./voiceNote";
+import { markedPhrases, plainTranscript, readVoiceNote, remarkTranscript, transcriptRuns, type VoiceNoteFill } from "./voiceNote";
 
 const base: Entry = {
   id: "e1", date: "2026-11-16", time: "09:45", pair: "GBPUSD", dir: "Short", status: "Taken", account: "Funded 100K", also: null,
@@ -176,6 +176,23 @@ describe("voice note (simulated pipeline)", () => {
       { text: "calm", mark: true },
       { text: ".", mark: false },
     ]);
+  });
+});
+
+describe("editing what you said (the owner, 2026-12-10)", () => {
+  const t = "I took the [[retest]] after the [[break of structure]]. Felt [[calm]].";
+  it("edits the words without their marks; highlights stay where the phrase still appears", () => {
+    expect(plainTranscript(t)).toBe("I took the retest after the break of structure. Felt calm.");
+    expect(markedPhrases(t)).toEqual(["retest", "break of structure", "calm"]);
+    const edited = "I took the retest after the clean break of structure. Felt nervous, then calm.";
+    expect(remarkTranscript(edited, markedPhrases(t))).toBe("I took the [[retest]] after the clean [[break of structure]]. Felt nervous, then [[calm]].");
+  });
+  it("a phrase edited away loses its highlight; nothing else changes", () => {
+    expect(remarkTranscript("I took the entry. Felt calm.", ["retest", "calm"])).toBe("I took the entry. Felt [[calm]].");
+    expect(remarkTranscript("", ["calm"])).toBe("");
+  });
+  it("never marks the same words twice", () => {
+    expect(remarkTranscript("plan and plan B", ["plan", "plan B", "plan"])).toBe("[[plan]] and [[plan B]]");
   });
 });
 

@@ -416,14 +416,39 @@ test("Add to note adds the new note under the notes, keeps both transcripts and 
   await expect(page.locator("#nR")).toHaveValue(/^Waiting for the candle/);
   await expect(page.getByRole("button", { name: "Setup" })).toContainText("4H supply pullback");
   await expect(page.getByText("From your 0:48 voice note")).toBeVisible();
-  await page.getByRole("button", { name: "What you said" }).click();
-  await expect(page.locator("p.kreveal")).toContainText(/Stuck to the plan\."\s+"Weekly and daily/);
+  await page.getByRole("button", { name: "What you said", exact: true }).click();
+  await expect(page.locator(".kreveal p")).toContainText(/Stuck to the plan\."\s+"Weekly and daily/);
   // A third note adds again, never rewriting.
   await page.getByRole("button", { name: "Add to note" }).click();
   await page.getByRole("button", { name: "Stop", exact: true }).click();
   await expect(page.getByText("From your 1:12 voice note")).toBeVisible();
   await expect(page.locator("#nR")).toHaveValue(/Worth repeating\.\n\nWaiting for the candle/);
   await expect(page.locator("#nB")).toHaveValue(/^Kept as typed\./);
+});
+
+test("Edit what you said: fix a misheard word, highlights stay, Done or Escape closes, saved with the story", async ({ page }) => {
+  await openStory(page);
+  await page.getByRole("button", { name: "What you said", exact: true }).click();
+  await page.getByRole("button", { name: "Edit what you said" }).click();
+  const box = page.getByRole("textbox", { name: "What you said" });
+  await expect(box).toBeFocused();
+  await expect(box).toHaveValue(/took the 4H supply pullback/); // the words, without highlight marks
+  await box.fill((await box.inputValue()).replace("Weekly and daily", "Weekly and four hour"));
+  await page.getByRole("button", { name: "Done" }).click();
+  await expect(page.getByRole("button", { name: "Edit what you said" })).toBeFocused();
+  const said = page.locator(".kreveal p");
+  await expect(said).toContainText("Weekly and four hour both bearish");
+  await expect(said.locator("mark", { hasText: "supply zone" })).toBeVisible();
+  // Escape closes too, keeping what was typed.
+  await page.getByRole("button", { name: "Edit what you said" }).click();
+  await box.press("End");
+  await box.pressSequentially(" Good trade.");
+  await box.press("Escape");
+  await expect(said).toContainText("Good trade.");
+  // Saved with the story: still there on a fresh visit.
+  await page.reload();
+  await page.getByRole("button", { name: "What you said", exact: true }).click();
+  await expect(page.locator(".kreveal p")).toContainText("Weekly and four hour both bearish");
 });
 
 test("play and pause the voice note; What you said shows the transcript with tag words highlighted", async ({ page }) => {
@@ -433,7 +458,7 @@ test("play and pause the voice note; What you said shows the transcript with tag
   await expect(page.getByText("Playing 0:01 of 0:24")).toBeVisible({ timeout: 3000 });
   await page.getByRole("button", { name: "Pause your voice note" }).click();
   await expect(page.getByRole("button", { name: "Play your voice note" })).toBeVisible();
-  const said = page.getByRole("button", { name: "What you said" });
+  const said = page.getByRole("button", { name: "What you said", exact: true });
   await said.click();
   await expect(said).toHaveAttribute("aria-expanded", "true");
   await expect(page.locator("mark")).toHaveText(["4H supply pullback", "supply zone", "broke structure", "retest", "calm", "plan"]);
@@ -956,7 +981,7 @@ for (const [name, go] of [
       await p.goto(`/new?${q}`);
       await p.getByRole("button", { name: "Talk it through" }).click();
       await p.getByRole("button", { name: "Stop", exact: true }).click();
-      await p.getByRole("button", { name: "What you said" }).click();
+      await p.getByRole("button", { name: "What you said", exact: true }).click();
     },
   ],
   ["Story", async (p: Page, q: string) => p.goto(`/story/e20?${q}`)],

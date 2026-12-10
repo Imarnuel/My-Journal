@@ -3,7 +3,8 @@
 import { useMemo } from "react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { idbStorage, persistOptions, toDataUrl } from "./persist";
+import { idbStorage, persistOptions } from "./persist";
+import { hadInlineCharts, journalStorage } from "./charts";
 import { sweepVoiceAudio } from "./voiceAudio";
 import type { Account, Entry, Tag, TagKind, Week } from "../lib/types";
 import { SAMPLE_BOS_IDS, SAMPLE_BOS_TAG, seedAccounts, seedEntries, seedTags, seedWeeks, SHORT_TRADE, TODAY } from "./seed";
@@ -209,6 +210,7 @@ export const useStore = create<State>()(
   {
     name: "journal:data",
     ...persistOptions,
+    storage: journalStorage(),
     version: STORE_VERSION,
     migrate: (saved, from) => migrateData(saved as Saved, from),
     // Only the data is saved; actions are recreated, and Appearance has its own key (read before first paint).
@@ -217,31 +219,9 @@ export const useStore = create<State>()(
   ),
 );
 
-// Uploaded charts start as blob: URLs, which die with the page. Turn them into data URLs so they are saved
-// with their entry (only the URLs this visit created; everything else is left alone).
-const converted = new Map<string, string>();
-const original = new Map<string, string>(); // data URL -> the blob: URL it came from
-const converting = new Set<string>();
-/** The same chart before and after it is saved (its blob: URL becomes a data URL). */
-export const chartKey = (url: string) => converted.get(url) ?? url;
-/** A key that stays the same when a chart's blob: URL is swapped for its saved data URL, so the tile isn't rebuilt. */
-export const stableChartKey = (url: string) => original.get(url) ?? url;
-useStore.subscribe((s, prev) => {
-  if (s.entries === prev.entries) return;
-  for (const e of s.entries) {
-    for (const url of e.chartList ?? []) {
-      if (!url.startsWith("blob:") || converting.has(url)) continue;
-      converting.add(url);
-      toDataUrl(url).then((data) => {
-        converting.delete(url);
-        if (data === url) return;
-        converted.set(url, data);
-        original.set(data, url);
-        const st = useStore.getState();
-        for (const x of st.entries)
-          if (x.chartList?.includes(url)) st.updateEntry(x.id, { chartList: x.chartList.map((u) => converted.get(u) ?? u) });
-      });
-    }
-  }
+// A journal opened with its charts still inside it (saved before charts were kept apart, charts.ts): one save
+// moves them out, so the next visit is light.
+useStore.persist.onFinishHydration(() => {
+  if (hadInlineCharts()) useStore.setState((s) => ({ entries: [...s.entries] }));
 });
 

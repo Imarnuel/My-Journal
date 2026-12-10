@@ -1,7 +1,6 @@
 // A chart that has just been added lands (DESIGN.md › Charts landing): its tile fades in while rising 4px and
-// settling from 96% to full size, 240ms. Only charts added in the last second, so nothing already there moves, and
-// the tile keeps its class while its blob: URL is swapped for the saved copy, so it doesn't land twice.
-import { stableChartKey } from "../../data/store";
+// settling from 96% to full size, 240ms. Only charts added in the last second, so nothing already there moves. A
+// chart keeps its blob: URL for the whole visit (data/charts.ts), so it never lands twice.
 
 const fresh = new Map<string, number>();
 
@@ -14,7 +13,7 @@ export function markLanding(urls: string[]) {
 
 /** " kland" for a chart added in the last second, else "". */
 export function landingClass(url: string): string {
-  const t = fresh.get(stableChartKey(url));
+  const t = fresh.get(url);
   return t != null && performance.now() - t < 1000 ? " kland" : "";
 }
 
@@ -27,7 +26,7 @@ if (typeof document !== "undefined")
       if (e.animationName !== "kland" && e.animationName !== "kland-fade") return;
       const el = e.target as HTMLElement;
       const src = el.querySelector("img")?.getAttribute("src");
-      if (src) fresh.delete(stableChartKey(src));
+      if (src) fresh.delete(src);
       el.classList.remove("kland");
     },
     true,

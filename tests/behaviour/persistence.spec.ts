@@ -72,14 +72,32 @@ test("a setup rename is saved and every story follows", async ({ page }) => {
   await expect(page.getByText("London open break").first()).toBeVisible();
 });
 
-test("an uploaded chart is saved as an image and comes back after reload", async ({ page }) => {
+test("an uploaded chart is saved apart from the journal and comes back after reload", async ({ page }) => {
   await page.goto("/log");
   // EURUSD from MT5 has no charts: its drop zone is also a file picker.
   await page.locator('input[type="file"]').first().setInputFiles({ name: "chart.png", mimeType: "image/png", buffer: PNG_1PX });
   await expect(page.getByRole("status")).toContainText("Chart added");
-  await expect.poll(() => page.locator('img[src^="data:image/png"]').count(), { timeout: 3000 }).toBeGreaterThan(0);
+  await expect.poll(() => page.locator('img[src^="blob:"]').count(), { timeout: 3000 }).toBeGreaterThan(0);
   await reload(page);
-  await expect(page.locator('img[src^="data:image/png"]').first()).toBeVisible();
+  await expect(page.locator('img[src^="blob:"]').first()).toBeVisible();
+  // The journal record keeps only a reference; the image is its own record (DESIGN.md › Speed).
+  const saved = await page.evaluate(
+    () =>
+      new Promise<{ journal: string; charts: number }>((resolve) => {
+        const r = indexedDB.open("journal", 1);
+        r.onsuccess = () => {
+          const store = r.result.transaction("kv").objectStore("kv");
+          const g = store.get("journal:data");
+          g.onsuccess = () => {
+            const k = store.getAllKeys();
+            k.onsuccess = () => resolve({ journal: String(g.result), charts: k.result.map(String).filter((x) => x.startsWith("chart:")).length });
+          };
+        };
+      }),
+  );
+  expect(saved.journal).not.toContain("data:image");
+  expect(saved.journal).toMatch(/"img:[a-z0-9]+"/);
+  expect(saved.charts).toBe(1);
 });
 
 test("appearance and data are saved independently", async ({ page }) => {

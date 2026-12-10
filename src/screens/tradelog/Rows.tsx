@@ -6,7 +6,6 @@ import type { Entry } from "../../lib/types";
 import { isImage, rowFacts, thumbs, type Thumbs } from "../../lib/tradelog";
 import { returnFocus } from "./FilterMenu";
 import { landingClass } from "../../components/primitives/landing";
-import { stableChartKey } from "../../data/store";
 import { IcTag, IcBook, IcCalendar, IcChangeDate, IcExcluded, IcImage, IcMic, IcMore, IcStats, IcStatus, IcTrash } from "./icons";
 
 export type RowActions = {
@@ -161,7 +160,7 @@ function DropZone({ a, grid, tile }: { a: RowActions; grid?: boolean; tile?: boo
 }
 
 function Chart({ c }: { c: string }) {
-  if (isImage(c)) return <img src={c} alt="Your chart" style={{ display: "block", width: "100%", aspectRatio: "16 / 9", objectFit: "contain", borderRadius: "var(--r-md)" }} />;
+  if (isImage(c)) return <img src={c} alt="Your chart" loading="lazy" decoding="async" style={{ display: "block", width: "100%", aspectRatio: "16 / 9", objectFit: "contain", borderRadius: "var(--r-md)" }} />;
   return (
     <svg viewBox="0 0 320 180" aria-hidden="true" style={{ display: "block", width: "100%", height: "auto" }}>
       <use href={`#${c}`} />
@@ -251,7 +250,7 @@ export function ListRow({ e, a, fresh, acct = true }: { e: Entry; a: RowActions;
       </div>
       <div className="kjrow-chart">
         {lead ? (
-          <div key={stableChartKey(lead)} className={`chart${landingClass(lead)}`}>
+          <div key={lead} className={`chart${landingClass(lead)}`}>
             <Chart c={lead} />
           </div>
         ) : asksCharts(e, t) ? (
@@ -280,7 +279,7 @@ export function GridCard({ e, a, fresh }: { e: Entry; a: RowActions; fresh?: boo
     <li className={fresh ? "card tcard kbatch" : "card tcard"} onClick={open} style={{ listStyle: "none", display: "flex", flexDirection: "column", gap: "8px", padding: "12px", borderRadius: "var(--r-card)", minWidth: 0 }}>
       {asksCharts(e, t) ? <DropZone a={a} grid /> : null}
       {t.grid ? (
-        <span key={stableChartKey(t.grid)} className={`chart${landingClass(t.grid)}`} style={{ display: "block" }}>
+        <span key={t.grid} className={`chart${landingClass(t.grid)}`} style={{ display: "block" }}>
           <Chart c={t.grid} />
         </span>
       ) : asksCharts(e, t) ? null : (
