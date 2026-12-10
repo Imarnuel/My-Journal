@@ -6,7 +6,8 @@ import type { Entry } from "../../lib/types";
 import { isImage, rowFacts, thumbs, type Thumbs } from "../../lib/tradelog";
 import { returnFocus } from "./FilterMenu";
 import { landingClass } from "../../components/primitives/landing";
-import { IcTag, IcBook, IcCalendar, IcChangeDate, IcExcluded, IcImage, IcMic, IcMore, IcStats, IcStatus, IcTrash } from "./icons";
+import { DetailIcon, type DetailIconName } from "../story/detailIcons";
+import { IcBook, IcCalendar, IcChangeDate, IcExcluded, IcImage, IcMic, IcMore, IcStats, IcStatus, IcTrash } from "./icons";
 
 export type RowActions = {
   menuOpen: boolean;
@@ -210,14 +211,17 @@ export function ListRow({ e, a, fresh, acct = true }: { e: Entry; a: RowActions;
   // Your notes stay on the story (the owner, 2026-11-29: "remove" the line of your words). An analysis keeps its
   // plan, as it always had: it's the analysis itself.
   const words = analysis ? (e.plan ?? "").trim() : "";
-  const meta = [
-    f.when,
-    e.status !== "Taken" ? f.statusLabel : "",
-    setup,
-    f.hasAcct && (acct || e.also) ? f.acct : "",
-    f.mt5,
-    e.excluded ? "Excluded from stats" : "",
-  ].filter(Boolean);
+  // Each detail says what it is (the owner, 2026-12-10: "watched", the setup and the account "can't be recognized
+  // for their role"): the status sits beside the direction, where a taken trade shows its R, and the setup and
+  // account carry the same icons as on the story page. DESIGN.md › Trade log rows: what each detail is.
+  const meta: { k: string; text: string; icon?: DetailIconName }[] = [
+    { k: "when", text: f.when },
+    { k: "setup", text: setup, icon: "setup" as const },
+    { k: "acct", text: f.hasAcct && (acct || e.also) ? f.acct : "", icon: "account" as const },
+    { k: "mt5", text: f.mt5 },
+    { k: "excl", text: e.excluded ? "Excluded from stats" : "" },
+  ].filter((m) => m.text);
+  const slot = f.res || f.statusLabel;
   const lead = t.list[t.list.length - 1];
   const more = t.n > 1 ? `+${t.n - 1} ${t.n - 1 === 1 ? "chart" : "charts"}` : "";
   return (
@@ -229,7 +233,7 @@ export function ListRow({ e, a, fresh, acct = true }: { e: Entry; a: RowActions;
           </Link>
           <DirChip e={e} />
           <span className="num" style={{ fontSize: "14px", fontWeight: 500, color: TONE[f.resTone] }}>
-            {f.res}
+            {slot}
           </span>
         </div>
         {words ? (
@@ -238,13 +242,34 @@ export function ListRow({ e, a, fresh, acct = true }: { e: Entry; a: RowActions;
           </span>
         ) : null}
         <span className="kjrow-meta num">
-          <span className="kjrow-one">{meta.join(" · ")}</span>
+          <span className="kjrow-one">
+            {meta.map((m, i) => (
+              <span key={m.k} className="kjrow-fact">
+                {i ? <span className="kjrow-sep" aria-hidden="true">·</span> : null}
+                {m.icon ? (
+                  <span className="kjrow-ic" title={m.icon === "setup" ? "Setup" : "Account"}>
+                    <DetailIcon name={m.icon} />
+                    <span className="ksr">{m.icon === "setup" ? "Setup: " : "Account: "}</span>
+                  </span>
+                ) : null}
+                {m.text}
+              </span>
+            ))}
+          </span>
         </span>
         {!analysis && e.tags.length ? (
+          // Tags as quiet filled chips, so each reads as one thing at a glance (the owner, 2026-12-10, picking A: "A is
+          // better"). DESIGN.md › Trade log rows: tags.
           <span className="kjrow-meta kjrow-tagline">
-            <IcTag s={14} />
             <span className="ksr">Tags:</span>
-            <span className="kjrow-one">{e.tags.join(", ")}</span>
+            <span className="kjrow-tags">
+              {e.tags.map((t, i) => (
+                <span key={t} className="kjrow-tag">
+                  {t}
+                  {i < e.tags.length - 1 ? <span className="ksr">, </span> : null}
+                </span>
+              ))}
+            </span>
           </span>
         ) : null}
       </div>

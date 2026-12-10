@@ -655,11 +655,20 @@ research into journaling apps, "build it". References:
 [Stoic](https://mobbin.com/screens/230d0508-5fc0-4d4f-a04c-e678cbfba791) (tags as chips). Source: `ListRow` in
 `src/screens/tradelog/Rows.tsx`, `.kjrow` in `globals.css`.
 - **A row, top to bottom**: the pair, direction chip and result; (an analysis: its plan, one line at 14px in
-  `--text-2`); **one quiet line** at 12px in `--text-3`:
-  date, then anything unusual, then the setup; **your tags** as one line,
-  the tag icon and the names at 12px in `--text-2`, only when there are tags. (Tags were transparent pills for a
+  `--text-2`); **one quiet line** at 12px in `--text-3`: date, setup, account, MT5 number, anything unusual, with
+  faint dots between; **your tags** on their own line, only when there are tags. (Tags were transparent pills for a
   day; the owner had them reverted, 2026-11-29: they read like the Long / Short chip beside the pair.)
-- **The usual is left unsaid**: no "Taken" (Running, Watched, Not filled, Before trading show), no "Unsorted"; the
+- **Each detail says what it is** (the owner, 2026-12-10: "watched", the setup and the account "can't be recognized
+  for their role"; from three mocks, "A is better"):
+  - **The status takes the result's place** beside the direction chip, at the result's size in `--text-2`:
+    Running, Watched, Not filled, Before trading. A trade has a result or a status, never both.
+  - **The setup and the account carry the Details icons** (book, card; 14px filled, `--text-3`), named for screen
+    readers ("Setup:", "Account:") and as a tooltip.
+  - **Tags are quiet filled chips**: 20px tall, 8px side padding, `--r-xs`, `--surface-inset` with a 1px
+    `--border-subtle` inset line, 12px in `--text-2`, 4px apart, one line; a tag that doesn't fit fades at the
+    row's edge. Filled and borderless-looking, so they don't read as the outlined Long / Short chip.
+  - **On a phone** the details line wraps a whole fact at a time, with 12px between facts in place of the dots.
+- **The usual is left unsaid**: no "Taken" (the other statuses show), no "Unsorted"; the
   account only when the journal has more than one (archived aside) or the trade was on two.
 - **Your notes stay on the story**: the line of your words (Reflection, else Before / during) was in the row for a
   day, then removed (the owner, 2026-11-29: "why am I still seeing the reflection in the trade log list", "remove").
