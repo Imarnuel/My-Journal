@@ -35,7 +35,8 @@ import { useMenu } from "./useKit";
 import { sessionOf } from "../lib/story";
 import { DEFAULT_SESSIONS } from "../data/settings";
 import { FilterMenu, type Opt } from "./tradelog/FilterMenu";
-import { GridCard, ListRow, type RowActions } from "./tradelog/Rows";
+import { DraftCard, DraftRow, GridCard, ListRow, type DraftActions, type RowActions } from "./tradelog/Rows";
+import { clearDraft, keepDraft, keptDraft, useSavedDraft } from "./story/newDraft";
 import { SHORT_SECONDS, useTradeLog } from "./tradelog/state";
 import { IcBook, IcCalendar, IcClock, IcDir, IcGrid, IcList, IcPair, IcPlus, IcSort, IcStatus, IcTag, IcMistake } from "./tradelog/icons";
 
@@ -166,6 +167,19 @@ export function TradeLog() {
     },
   });
 
+  // ---- The new story left without saving (DESIGN.md › Saved draft) ----
+  const draft = useSavedDraft((st) => st.draft);
+  const draftActs: DraftActions = {
+    menuOpen: menu.isOpen("draft"),
+    toggleMenu: () => menu.toggle("draft"),
+    close: menu.close,
+    remove: () => {
+      const was = keptDraft();
+      clearDraft();
+      if (was) act("Draft discarded", () => keepDraft(was), "deleted");
+    },
+  };
+
   // ---- The very short trade prompt (one at a time, above the list, hidden while filtering) ----
   const asking = entries.find((e) => e.shortTrade === "ask" && SHORT_SECONDS[e.id] != null);
   const answer = (e: Entry, a: "counted" | "left-out") => {
@@ -205,7 +219,13 @@ export function TradeLog() {
           </p>
           {/* No second "New chart story" here: the header's button is the one action (first ui-polish audit). */}
         </div>
-      ) : (
+      ) : null}
+      {entries.length === 0 && draft ? (
+        <ol aria-label="Trade log" style={{ margin: 0, padding: 0, display: "flex", flexDirection: "column", borderBottom: "1px solid var(--border-subtle)" }}>
+          <DraftRow s={draft.story} a={draftActs} acct={manyAccts} />
+        </ol>
+      ) : null}
+      {entries.length === 0 ? null : (
         <>
           <div className="ksticky" style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
             <div role="group" aria-label="Filter" style={{ display: "flex", flexWrap: "wrap", gap: "8px", alignItems: "center" }}>
@@ -331,15 +351,17 @@ export function TradeLog() {
             </div>
           ) : null}
 
-          {rows.length && view === "list" ? (
+          {(rows.length || draft) && view === "list" ? (
             <ol aria-label="Trade log" style={{ margin: 0, padding: 0, display: "flex", flexDirection: "column", borderBottom: "1px solid var(--border-subtle)" }}>
+              {draft ? <DraftRow s={draft.story} a={draftActs} acct={manyAccts} /> : null}
               {shown.map((e, i) => (
                 <ListRow key={e.id} e={e} a={actions(e)} fresh={grownFrom != null && i >= grownFrom} acct={manyAccts} />
               ))}
             </ol>
           ) : null}
-          {rows.length && view === "grid" ? (
+          {(rows.length || draft) && view === "grid" ? (
             <ol aria-label="Trade log" style={{ margin: 0, padding: 0, display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: "12px" }}>
+              {draft ? <DraftCard s={draft.story} a={draftActs} /> : null}
               {shown.map((e, i) => (
                 <GridCard key={e.id} e={e} a={actions(e)} fresh={grownFrom != null && i >= grownFrom} />
               ))}

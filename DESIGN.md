@@ -688,7 +688,7 @@ doing. Instead of returning me back to the trade log I was working on, we need t
 `src/screens/story/newDraft.ts`, `ChartStory.tsx`, `AddAccount.tsx`, `SetupEditor.tsx`.
 - **A new story's draft is kept while you step away** (Add account, New setup, the sidebar, the breadcrumb):
   charts, notes, details and the note's recording. Coming back to New chart story resumes it. It goes on Save story
-  or Cancel. Kept for the session (a reload starts fresh).
+  or Cancel. Since 2026-12-10 it is also saved on the device (› Saved draft).
 - **Readings carry on**: charts or a voice note still being read while you're away fill the kept draft, with the
   page's rules (nothing you set by hand is changed).
 - **Tags typed in, then Save story pressed at once, save** (the owner, 2026-12-02: "tags added weren't saved"). The
@@ -698,6 +698,28 @@ doing. Instead of returning me back to the trade log I was working on, we need t
 - **Add account and New setup bring you back** when opened from a story (`?back=`): the breadcrumb starts with the
   story ("New chart story › Add an account"), and saving returns to the story with the new account or setup
   picked. From a saved story, it is set on that story. Opened anywhere else, they behave as before.
+
+## Saved draft
+Why: the owner, 2026-12-10: "Whenever I try creating a new log and I exit without saving, don't you think it should
+save as a draft?", then "yes, build it" to: one draft saved on the device, a Draft row in the Trade log, and Cancel
+with Undo. Source: `src/screens/story/newDraft.ts`, `DraftRow` and `DraftCard` in `src/screens/tradelog/Rows.tsx`,
+`cancelDraft` in `ChartStory.tsx`.
+- **One draft, saved on the device**: a new story you leave without saving keeps its charts, notes, details and
+  recordings, and survives closing the app or a reload. Only ever one, so drafts never pile up: New chart story
+  always resumes it.
+- **A draft is what you changed**: a story as it started (the date, time and account it's given don't count) isn't
+  a draft. It's still kept for the visit, so Add account or New setup can pick into it, but never saved or shown.
+- **The Trade log shows it first**, above every entry whatever the filters and sort, in List and Grid: its pair (or
+  "New chart story" before there is one), its direction chip, and "Draft" where a result or status goes, at the
+  result's size in `--text-2`; the date, setup and account line, tags and its latest chart as on any row. A click
+  opens it where you left off. Its "…" menu has Delete only. It never counts: not in "N entries", stats or filters.
+  An empty journal lists it under "Your log starts here".
+- **It ends** on Save story (it becomes the entry), on Cancel, or on Delete from its row. Cancel and Delete let it go
+  at once with a "Draft discarded" toast and Undo for 6 seconds (behaviour kit). Cancel on a story with nothing
+  changed just leaves, with no toast.
+- Saved as one small record plus each image and recording once, apart, so typing in a note never writes the images
+  again (› Speed). Images and recordings the draft no longer uses are removed the next time the app opens. A
+  chart or voice note still being read when the app closes isn't read again: the chart stays, its facts as they were.
 
 ## Account on the story
 Why: the owner, 2026-11-29: fields that can't be read from the charts, like "trading account", "shouldn't be easy to

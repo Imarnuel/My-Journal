@@ -3,6 +3,8 @@
 import { useRef, useState, type ClipboardEvent, type DragEvent, type MouseEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import type { Entry } from "../../lib/types";
+import { placeholderKey, type Story } from "../../lib/story";
+import { dateTime } from "../../lib/format";
 import { isImage, rowFacts, thumbs, type Thumbs } from "../../lib/tradelog";
 import { returnFocus } from "./FilterMenu";
 import { landingClass } from "../../components/primitives/landing";
@@ -368,6 +370,162 @@ export function GridCard({ e, a, fresh }: { e: Entry; a: RowActions; fresh?: boo
           ) : null}
         </span>
         <RowMenu e={e} a={a} />
+      </div>
+    </li>
+  );
+}
+
+/**
+ * The new story you left without saving (DESIGN.md › Saved draft): one at most, at the top of the list whatever the
+ * filters and sort, never counted. "Draft" sits where a result or status goes; a click opens it where you left off
+ * (New chart story resumes it). Its menu has Delete only, with Undo.
+ */
+export type DraftActions = { menuOpen: boolean; toggleMenu: () => void; close: () => void; remove: () => void };
+
+function DraftMenu({ a }: { a: DraftActions }) {
+  const ref = useRef<HTMLButtonElement>(null);
+  return (
+    <span style={{ position: "relative", display: "inline-flex" }} onClickCapture={(ev) => (ev.target as HTMLElement).closest(".kmenu") && returnFocus(ref.current)}>
+      <button
+        ref={ref}
+        className="kmore"
+        type="button"
+        aria-label="More actions"
+        aria-haspopup="menu"
+        aria-expanded={a.menuOpen ? "true" : "false"}
+        onClick={a.toggleMenu}
+        style={{ width: "32px", height: "32px", border: 0, borderRadius: "var(--r-md)", background: a.menuOpen ? "var(--surface-pressed)" : "transparent", color: "var(--text-1)", cursor: "pointer", fontSize: "16px", letterSpacing: "1px", position: "relative", zIndex: 5, lineHeight: "24px" }}
+      >
+        <IcMore />
+      </button>
+      {a.menuOpen ? (
+        <>
+          {closer(a.close)}
+          <div role="menu" aria-label="Draft actions" className="kmenu" style={{ position: "absolute", zIndex: 6, top: "calc(100% + 6px)", padding: "8px", display: "flex", flexDirection: "column", gap: "2px", boxSizing: "border-box", right: 0, width: "220px", transformOrigin: "top right" }}>
+            <button type="button" role="menuitem" className="kit-opt" onClick={a.remove} style={{ ...itemStyle, color: "var(--loss)" }}>
+              <span className="mi">
+                <IcTrash />
+                <span>Delete</span>
+              </span>
+            </button>
+          </div>
+        </>
+      ) : null}
+    </span>
+  );
+}
+
+const draftName = (s: Story) => s.pair || "New chart story";
+/** The draft's latest chart: an image you added, or (sample journal) the drawing a saved story of it would show. */
+const draftLead = (s: Story) => {
+  const c = s.charts[s.charts.length - 1];
+  return c && !isImage(c) ? placeholderKey(s.dir, s.r) : c;
+};
+
+function DraftChip({ s }: { s: Story }) {
+  if (s.status === "Analysis") return <span className="kchip" style={{ color: "var(--voice)", borderColor: "var(--voice-border)" }}>Analysis</span>;
+  return s.dir ? <span className="kchip">{s.dir}</span> : null;
+}
+
+export function DraftRow({ s, a, acct }: { s: Story; a: DraftActions; acct: boolean }) {
+  const open = useOpenOnClick("/new");
+  const when = dateTime(s.date, s.time);
+  const setup = s.status !== "Analysis" && s.setup && s.setup !== "Unsorted" ? s.setup : "";
+  const meta: { k: string; text: string; icon?: DetailIconName }[] = [
+    { k: "when", text: when },
+    { k: "setup", text: setup, icon: "setup" as const },
+    { k: "acct", text: acct ? s.account : "", icon: "account" as const },
+  ].filter((m) => m.text);
+  const n = s.charts.length;
+  const lead = draftLead(s);
+  return (
+    <li className="krow trow kjrow kdraft" onClick={open}>
+      <div className="kjrow-text">
+        <div style={{ display: "flex", alignItems: "center", gap: "8px", minWidth: 0 }}>
+          <Link to="/new" className="num" style={{ fontSize: "14px", fontWeight: 500, textDecoration: "none" }}>
+            {draftName(s)}
+          </Link>
+          <DraftChip s={s} />
+          <span style={{ fontSize: "14px", fontWeight: 500, color: "var(--text-2)" }}>Draft</span>
+        </div>
+        <span className="kjrow-meta num">
+          <span className="kjrow-one">
+            {meta.map((m, i) => (
+              <span key={m.k} className="kjrow-fact">
+                {i ? <span className="kjrow-sep" aria-hidden="true">·</span> : null}
+                {m.icon ? (
+                  <span className="kjrow-ic" title={m.icon === "setup" ? "Setup" : "Account"}>
+                    <DetailIcon name={m.icon} />
+                    <span className="ksr">{m.icon === "setup" ? "Setup: " : "Account: "}</span>
+                  </span>
+                ) : null}
+                {m.text}
+              </span>
+            ))}
+          </span>
+        </span>
+        {s.status !== "Analysis" && s.tags.length ? (
+          <span className="kjrow-meta kjrow-tagline">
+            <span className="ksr">Tags:</span>
+            <span className="kjrow-tags">
+              {s.tags.map((t, i) => (
+                <span key={t} className="kjrow-tag">
+                  {t}
+                  {i < s.tags.length - 1 ? <span className="ksr">, </span> : null}
+                </span>
+              ))}
+            </span>
+          </span>
+        ) : null}
+      </div>
+      <div className="kjrow-chart">
+        {lead ? (
+          <div className="chart">
+            <Chart c={lead} />
+          </div>
+        ) : null}
+      </div>
+      <span className="kjrow-more">{n > 1 ? `+${n - 1} ${n - 1 === 1 ? "chart" : "charts"}` : ""}</span>
+      <div className="trow-act kjrow-act">
+        <DraftMenu a={a} />
+      </div>
+    </li>
+  );
+}
+
+export function DraftCard({ s, a }: { s: Story; a: DraftActions }) {
+  const open = useOpenOnClick("/new");
+  const when = dateTime(s.date, s.time);
+  const lead = draftLead(s);
+  return (
+    <li className="card tcard kdraft" onClick={open} style={{ listStyle: "none", display: "flex", flexDirection: "column", gap: "8px", padding: "12px", borderRadius: "var(--r-card)", minWidth: 0 }}>
+      {lead ? (
+        <span className="chart" style={{ display: "block" }}>
+          <Chart c={lead} />
+        </span>
+      ) : (
+        <span aria-hidden="true" style={{ display: "block", aspectRatio: "16 / 9", borderRadius: "var(--r-md)", border: "1px dashed var(--border)", boxSizing: "border-box" }} />
+      )}
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px" }}>
+        <span style={{ display: "inline-flex", alignItems: "center", gap: "8px", minWidth: 0 }}>
+          <Link to="/new" style={{ fontSize: "14px", fontWeight: 500, textDecoration: "none", color: "var(--text-1)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+            {draftName(s)}
+          </Link>
+          <DraftChip s={s} />
+        </span>
+        <span style={{ fontSize: "14px", fontWeight: 500, color: "var(--text-2)", whiteSpace: "nowrap" }}>Draft</span>
+      </div>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px" }}>
+        <span className="kfact kfact-s">
+          <span className="kfact-ic">
+            <IcCalendar s={14} />
+          </span>
+          <span className="ksr">Date:</span>
+          <span className="kfact-t" title={when}>
+            {when}
+          </span>
+        </span>
+        <DraftMenu a={a} />
       </div>
     </li>
   );

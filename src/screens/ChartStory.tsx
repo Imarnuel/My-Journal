@@ -53,7 +53,7 @@ import type { ChartRead } from "../lib/chartRead";
 import { useMenu, useToastAction } from "./useKit";
 import { StorySprite } from "./story/StorySprite";
 import { CANVAS_EXTRAS, captionOf, newStoryStart } from "./story/canvas";
-import { clearDraft, keepDraft, keptDraft } from "./story/newDraft";
+import { clearDraft, hasContent, keepDraft, keptDraft } from "./story/newDraft";
 import { PairList } from "./story/PairMenu";
 import { yourPairs } from "../lib/instruments";
 import { chartFill } from "../lib/chartFill";
@@ -105,6 +105,8 @@ function StoryScreen({ id }: { id: string | null }) {
   // A new story resumes the draft kept when you stepped away (story/newDraft.ts), else starts fresh.
   const kept0 = useRef(saved ? null : keptDraft());
   const [draft, setDraft] = useState<Story>(() => kept0.current?.story ?? newStoryStart());
+  // How the new story started: the draft is only what you change from it (story/newDraft.ts).
+  const draftStart = useRef<Story>(kept0.current?.start ?? draft);
   const [pendingKinds, setPendingKinds] = useState<Record<string, TagKind>>(() => kept0.current?.kinds ?? {});
   const story: Story | null = useMemo(
     () => (saved ? (entry ? storyFromEntry(entry, CANVAS_EXTRAS[entry.id], extrasById[entry.id]) : null) : draft),
@@ -166,8 +168,16 @@ function StoryScreen({ id }: { id: string | null }) {
   const kept = useRef(true);
   useEffect(() => {
     if (saved || !kept.current) return;
-    keepDraft({ key: draftKey.current, story: draft, kinds: pendingKinds, dateByHand: dateByHand.current, statusByHand: statusByHand.current, accountAuto: accountAuto.current, audio: pendingAudio.current });
+    keepDraft({ key: draftKey.current, story: draft, start: draftStart.current, kinds: pendingKinds, dateByHand: dateByHand.current, statusByHand: statusByHand.current, accountAuto: accountAuto.current, audio: pendingAudio.current });
   });
+  // Cancel lets the draft go at once, with Undo for 6 seconds (behaviour kit; DESIGN.md › Saved draft). Undo puts it
+  // back as the Trade log's Draft row, and New chart story resumes it.
+  const cancelDraft = () => {
+    const was = keptDraft();
+    kept.current = false;
+    clearDraft(draftKey.current);
+    if (was && hasContent(was)) toastA("Draft discarded", () => keepDraft(was), "deleted");
+  };
   const readTarget = saved ? (id ?? "") : draftKey.current;
   const chartsReading = useChartReading((st) => st.pending[readTarget] ?? 0);
   const chartsFailed = useChartReading((st) => st.failed[readTarget] ?? 0);
@@ -1505,7 +1515,7 @@ function StoryScreen({ id }: { id: string | null }) {
             </div>
           ) : (
             <div style={{ padding: "16px 24px", borderTop: "1px solid var(--border-subtle)", display: "flex", alignItems: "center", gap: "8px" }}>
-              <Link to="/log" className="btn btn-q" onClick={() => ((kept.current = false), clearDraft(draftKey.current))}>
+              <Link to="/log" className="btn btn-q" onClick={cancelDraft}>
                 Cancel
               </Link>
               <button type="button" className="btn btn-p" onClick={saveStory} style={{ flex: 1, justifyContent: "center" }}>

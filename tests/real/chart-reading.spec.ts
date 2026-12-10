@@ -291,7 +291,8 @@ test("a box with no prices printed: its own card, with the tip only the first ti
   await expect(page.getByText("Prices on this screenshot are too small to read")).toHaveCount(0);
   await card.getByRole("button", { name: "Type the numbers" }).click();
   await expect(page.getByLabel("Entry", { exact: true })).toBeFocused();
-  // A second time: the card, without the tip.
+  // A second time (the first story let go, or New chart story would resume it as a draft): the card, without the tip.
+  await page.getByRole("link", { name: "Cancel" }).click();
   await page.goto("/new");
   await addChart(page);
   await expect(page.getByRole("status").filter({ hasText: "This chart has no prices on it" })).toBeVisible({ timeout: 10_000 });

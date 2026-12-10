@@ -9,6 +9,7 @@ import { usePlaybook } from "./data/playbook";
 import { useStoryExtras } from "./screens/story/extras";
 import { useAccountMeta } from "./screens/accounts/meta";
 import { sweepVoiceAudio } from "./data/voiceAudio";
+import { draftLoaded } from "./screens/story/newDraft";
 
 type Persisted = { persist: { hasHydrated: () => boolean; onFinishHydration: (fn: () => void) => () => void } };
 
@@ -26,10 +27,10 @@ const hydrated = (s: Persisted) =>
 // (built with `npm run build:artifact`). Everywhere else the URL follows the page.
 const Router = import.meta.env.VITE_ROUTER === "memory" ? MemoryRouter : BrowserRouter;
 
-// Render after the saved journal has loaded, so a reload never flashes the sample data.
+// Render after the saved journal (and a new story's saved draft) has loaded, so a reload never flashes the sample data.
 // A slow or broken store never blocks the app for more than a second.
 const stores: Persisted[] = [useStore, usePlaybook, useStoryExtras, useAccountMeta];
-Promise.race([Promise.all(stores.map(hydrated)), new Promise((r) => setTimeout(r, 1000))]).then(() => {
+Promise.race([Promise.all([...stores.map(hydrated), draftLoaded]), new Promise((r) => setTimeout(r, 1000))]).then(() => {
   createRoot(document.getElementById("root")!).render(
     <StrictMode>
       <Router>
