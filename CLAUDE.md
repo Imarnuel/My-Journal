@@ -79,9 +79,10 @@ Library choices: the build plan names Radix UI primitives, Motion, lucide-react 
   neither do fixes to spacing, clutter or a single control: use your own judgement there (the owner,
   2026-11-22: "don't use mobbin, use your head"). Keep Mobbin for real redesigns of a section or a new
   experience, or when the owner asks for it. Mobbin is for how a screen looks, never for what a feature
-  should do: research on product behaviour (what a weekly review should help a trader do) goes to how traders
-  actually work, from coaches, trading literature and real practice (the owner, 2026-12-11: "you were not
-  suposed to use mobbin for this. mobbin has no relevance in this").
+  should do: research for a feature (what a weekly review should help a trader do) studies traders' behaviours and
+  needs, not UI patterns: what they actually do, feel and want in that moment, from traders' own accounts,
+  coaches and trading psychology (the owner, 2026-12-11: "you were not suposed to use mobbin for this. mobbin has
+  no relevance in this", "we're not researching patterns, but behaviours and needs").
   <!-- 2026-11-20, the owner: "add the Mobbin research as a standing instruction"; earlier: "check mobbin for inspiration… you're a senior product designer with 20+ years of experience" -->
 - Think in systems: one rule per kind of surface and control, applied on every screen. If you fix something on one screen, fix it everywhere it appears.
 - Design behaviour, not just looks: every control needs its trigger, result, every state, and what persists. The prototype shows them; click through it.
